@@ -24,6 +24,8 @@ interface ArticleItem {
   created_at?: string;
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'https://artisa-backend.vercel.app';
@@ -83,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     do {
       const res = await fetch(`${backendUrl}/api/v1/products?limit=100&page=${page}`, {
         headers: { Accept: 'application/json' },
-        next: { revalidate: 3600 },
+        cache: 'no-store',
       });
       if (!res.ok) break;
       const data = await res.json();
@@ -136,7 +138,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     do {
       const res = await fetch(`${backendUrl}/api/v1/blog/articles?limit=100&page=${page}`, {
         headers: { Accept: 'application/json' },
-        next: { revalidate: 3600 },
+        cache: 'no-store',
       });
       if (!res.ok) break;
       const data = await res.json();
