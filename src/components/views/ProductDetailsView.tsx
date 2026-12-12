@@ -317,9 +317,7 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
                       alt={p.name}
                       width={64}
                       height={64}
-                      className={`w-full h-full object-cover transition-transform ${
-                        similarOutOfStock ? "grayscale opacity-55" : "group-hover:scale-105"
-                      }`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </div>
                   <div className="flex flex-col gap-1 overflow-hidden">

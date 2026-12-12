@@ -84,17 +84,8 @@ export default function ProfileCart() {
                 alt={item.name}
                 fill
                 sizes="56px"
-                className={`w-full h-full object-cover ${
-                  isOutOfStock ? "grayscale opacity-55" : ""
-                }`}
+                className="w-full h-full object-cover"
               />
-              {isOutOfStock && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-                  <span className="px-1 py-0.5 rounded bg-neutral-900/90 text-white text-[9px] font-black">
-                    ناموجود
-                  </span>
-                </div>
-              )}
             </div>
 
             <div className="flex-1 min-w-0">

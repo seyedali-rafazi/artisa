@@ -74,21 +74,8 @@ function ProductBoxComponent({
           alt={product.name}
           fill
           sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"
-          className={cn(
-            "w-full h-full object-cover transition-transform duration-300",
-            outOfStock
-              ? "grayscale opacity-55"
-              : "group-hover:scale-105"
-          )}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-
-        {outOfStock && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/15 pointer-events-none">
-            <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900/85 text-white text-xs font-black tracking-wide shadow-md backdrop-blur-xs border border-white/15">
-              ناموجود
-            </span>
-          </div>
-        )}
 
         {/* Top-Right Overlay Badges (Discount and/or New Tag) */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 pointer-events-none">

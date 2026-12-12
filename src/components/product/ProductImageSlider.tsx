@@ -166,11 +166,7 @@ export default function ProductImageSlider({
                   sizes="(max-width: 768px) 100vw, 600px"
                   quality={85}
                   draggable={false}
-                  className={`w-full h-full object-contain rounded-2xl transition-transform duration-300 ${
-                    isOutOfStock
-                      ? "grayscale opacity-55"
-                      : "group-hover/stage:scale-[1.02]"
-                  }`}
+                  className="w-full h-full object-contain rounded-2xl transition-transform duration-300 group-hover/stage:scale-[1.02]"
                 />
 
                 {/* Subtle Hover Hint to indicate Zoom */}
@@ -182,15 +178,6 @@ export default function ProductImageSlider({
             </SwiperSlide>
           ))}
         </Swiper>
-
-        {/* ─── Out of Stock Center Badge ─── */}
-        {isOutOfStock && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/15 pointer-events-none">
-            <span className="px-5 py-2 rounded-2xl bg-neutral-900/85 text-white text-sm sm:text-base font-black tracking-wide shadow-lg backdrop-blur-sm border border-white/15">
-              ناموجود
-            </span>
-          </div>
-        )}
 
         {/* ─── Badges (Top right & left) ─── */}
         <div className="absolute top-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
@@ -313,7 +300,7 @@ export default function ProductImageSlider({
                   fill
                   sizes="80px"
                   draggable={false}
-                  className={`w-full h-full object-cover ${isOutOfStock ? "grayscale opacity-60" : ""}`}
+                  className="w-full h-full object-cover"
                   loading="lazy"
                 />
               </button>

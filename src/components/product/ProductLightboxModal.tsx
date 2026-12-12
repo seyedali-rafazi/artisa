@@ -457,9 +457,7 @@ export default function ProductLightboxModal({
             src={currentImage}
             alt={`${productName} - تصویر بزرگ‌نمایی شده`}
             draggable={false}
-            className={`max-w-[90vw] max-h-[72vh] object-contain rounded-2xl shadow-2xl drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] select-none pointer-events-none border border-white/10 ${
-              isOutOfStock ? "grayscale opacity-65" : ""
-            }`}
+            className="max-w-[90vw] max-h-[72vh] object-contain rounded-2xl shadow-2xl drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] select-none pointer-events-none border border-white/10"
           />
         </div>
 
@@ -587,7 +585,7 @@ export default function ProductLightboxModal({
                     fill
                     sizes="64px"
                     draggable={false}
-                    className={`w-full h-full object-cover ${isOutOfStock ? "grayscale opacity-60" : ""}`}
+                    className="w-full h-full object-cover"
                   />
                   {isActive && (
                     <div className="absolute inset-0 bg-primary/10 pointer-events-none" />

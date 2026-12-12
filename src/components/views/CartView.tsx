@@ -113,17 +113,8 @@ export default function CartView() {
                     alt={item.name}
                     fill
                     sizes="80px"
-                    className={`w-full h-full object-cover ${
-                      isOutOfStock ? "grayscale opacity-55" : ""
-                    }`}
+                    className="w-full h-full object-cover"
                   />
-                  {isOutOfStock && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-                      <span className="px-1.5 py-0.5 rounded-md bg-neutral-900/90 text-white text-[10px] font-black">
-                        ناموجود
-                      </span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Title and price */}
