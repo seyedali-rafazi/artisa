@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useLanguage } from "../LanguageContext";
 import ProductBox from "./ProductBox";
 import { useProducts, ProductsPaginatedResponse } from "@/hooks/useProducts";
-import { Flame, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BestSellersIcon } from "../ui/ArtisaIcons";
 
 // Swiper imports matching NewProductsSection & SpecialOffers
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -81,9 +82,9 @@ export default function BestSellersSection({
       <div className="flex items-end justify-between gap-4 mb-6">
         {/* Title, Badge & Subtitle */}
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 flex items-center justify-center text-rose-500 border border-rose-500/25 shrink-0">
-              <Flame className="size-4 text-rose-500 fill-rose-500/20" />
+          <div className="flex items-center gap-2.5">
+            <div className="size-10 rounded-2xl bg-gradient-to-br from-[#B5485D]/15 via-[#B5485D]/10 to-[#B5485D]/5 dark:from-rose-500/20 dark:to-rose-500/5 flex items-center justify-center text-[#B5485D] dark:text-rose-400 border border-[#B5485D]/25 dark:border-rose-500/25 shadow-xs shrink-0">
+              <BestSellersIcon className="size-5 text-[#B5485D] dark:text-rose-400" />
             </div>
             <h2
               id="best-sellers-heading"

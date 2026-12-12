@@ -26,6 +26,7 @@ import ProductImageSlider from "@/components/product/ProductImageSlider"
 import ProductDescription from "@/components/product/ProductDescription"
 import ProductImage from "../ui/ProductImage"
 import { Product } from "../AppContext"
+import { isProductOutOfStock } from "@/lib/utils"
 
 interface ProductDetailsViewProps {
   product?: Product
@@ -75,12 +76,14 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
   const totalComments = commentsResponse?.total || 0
   const totalPages = commentsResponse?.total_pages || 1
   const isInCart = !!cart.find((item) => item.id === selectedProduct.id)
+  const outOfStock = isProductOutOfStock(selectedProduct)
 
   const formatPrice = (amount: number) => {
     return `${amount.toLocaleString("fa-IR")} تومان`
   }
 
   const handleAddToCart = () => {
+    if (outOfStock) return
     addToCart(selectedProduct)
   }
 
@@ -121,6 +124,7 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
             oldPrice={selectedProduct.oldPrice}
             price={selectedProduct.price}
             category={selectedProduct.category}
+            isOutOfStock={outOfStock}
           />
         </div>
 
@@ -151,14 +155,23 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
 
           {/* Price */}
           <div className="flex items-baseline gap-4 mb-6">
-            {hasDiscount && (
-              <span className="text-sm text-muted-foreground line-through">
-                {formatPrice(selectedProduct.oldPrice!)}
+            {outOfStock ? (
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-muted text-muted-foreground text-base font-black border border-border/60">
+                <AlertCircle className="size-4" />
+                <span>این محصول در حال حاضر ناموجود است</span>
               </span>
+            ) : (
+              <>
+                {hasDiscount && (
+                  <span className="text-sm text-muted-foreground line-through">
+                    {formatPrice(selectedProduct.oldPrice!)}
+                  </span>
+                )}
+                <span className="text-2xl font-black text-primary">
+                  {formatPrice(selectedProduct.price)}
+                </span>
+              </>
             )}
-            <span className="text-2xl font-black text-primary">
-              {formatPrice(selectedProduct.price)}
-            </span>
           </div>
 
           {/* Vendor info and features */}
@@ -183,13 +196,20 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
           <div className="flex gap-4">
             <Button
               onClick={handleAddToCart}
+              disabled={outOfStock}
               size="lg"
-              variant={isInCart ? "outline" : "default"}
-              className="flex-1 gap-2 rounded-2xl font-extrabold cursor-pointer"
+              variant={outOfStock ? "secondary" : isInCart ? "outline" : "default"}
+              className={`flex-1 gap-2 rounded-2xl font-extrabold ${
+                outOfStock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+              }`}
             >
-              <ShoppingCart className="size-5" />
+              {!outOfStock && <ShoppingCart className="size-5" />}
               <span>
-                {isInCart ? t("addedToCart") : t("addToCart")}
+                {outOfStock
+                  ? "ناموجود"
+                  : isInCart
+                    ? t("addedToCart")
+                    : t("addToCart")}
               </span>
             </Button>
 
@@ -282,30 +302,37 @@ export default function ProductDetailsView({ product: propProduct }: ProductDeta
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {similarProducts.map((p) => (
-              <Link
-                key={p.id}
-                href={`/product/${p.id}`}
-                onClick={() => { setSelectedProduct(p); window.scrollTo(0, 0); }}
-                className="flex items-center gap-3 border border-border/40 rounded-2xl p-3 hover:border-primary/25 cursor-pointer bg-background hover:shadow-md transition-all group"
-              >
-                <div className="size-16 rounded-xl overflow-hidden bg-muted shrink-0">
-                  <ProductImage
-                    src={p.image}
-                    alt={p.name}
-                    width={64}
-                    height={64}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
-                </div>
-                <div className="flex flex-col gap-1 overflow-hidden">
-                  <h4 className="text-xs font-extrabold text-foreground truncate group-hover:text-primary">
-                    {p.name}
-                  </h4>
-                  <span className="text-xs font-black text-primary">{formatPrice(p.price)}</span>
-                </div>
-              </Link>
-            ))}
+            {similarProducts.map((p) => {
+              const similarOutOfStock = isProductOutOfStock(p)
+              return (
+                <Link
+                  key={p.id}
+                  href={`/product/${p.id}`}
+                  onClick={() => { setSelectedProduct(p); window.scrollTo(0, 0); }}
+                  className="flex items-center gap-3 border border-border/40 rounded-2xl p-3 hover:border-primary/25 cursor-pointer bg-background hover:shadow-md transition-all group"
+                >
+                  <div className="relative size-16 rounded-xl overflow-hidden bg-muted shrink-0">
+                    <ProductImage
+                      src={p.image}
+                      alt={p.name}
+                      width={64}
+                      height={64}
+                      className={`w-full h-full object-cover transition-transform ${
+                        similarOutOfStock ? "grayscale opacity-55" : "group-hover:scale-105"
+                      }`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1 overflow-hidden">
+                    <h4 className="text-xs font-extrabold text-foreground truncate group-hover:text-primary">
+                      {p.name}
+                    </h4>
+                    <span className={`text-xs font-black ${similarOutOfStock ? "text-muted-foreground" : "text-primary"}`}>
+                      {similarOutOfStock ? "ناموجود" : formatPrice(p.price)}
+                    </span>
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         </div>
       )}

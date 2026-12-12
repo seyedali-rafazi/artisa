@@ -28,6 +28,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useCreateOrder, useSubmitPaymentReceipt } from "@/hooks/useOrders";
+import { useProductsStockCheck } from "@/hooks/useProducts";
 
 const BANK_INFO = {
   bankName: "بلو بانک",
@@ -57,7 +58,18 @@ type AddressFormData = z.infer<typeof addressFormSchema>;
 export default function CheckoutView() {
   const router = useRouter();
   const { t } = useLanguage();
-  const { cart, clearCart, user, showToast } = useApp();
+  const { cart, isCartLoaded, clearCart, user, showToast } = useApp();
+  const { data: stockMap, isLoading: isStockLoading } = useProductsStockCheck(
+    cart.map((item) => item.id),
+  );
+
+  const unavailableItems = cart.filter((item) => {
+    const info = stockMap?.[item.id];
+    if (info) {
+      return !info.in_stock || info.stock_quantity <= 0 || item.quantity > info.stock_quantity;
+    }
+    return typeof item.stock_quantity === "number" && (item.stock_quantity <= 0 || item.quantity > item.stock_quantity);
+  });
 
   const createOrderMutation = useCreateOrder();
   const submitReceiptMutation = useSubmitPaymentReceipt();
@@ -126,6 +138,11 @@ export default function CheckoutView() {
 
     if (cart.length === 0) {
       showToast("سبد خرید شما خالی است", "error");
+      return;
+    }
+
+    if (unavailableItems.length > 0) {
+      showToast("برخی محصولات سبد خرید ناموجود یا دارای موجودی ناکافی هستند", "error");
       return;
     }
 
@@ -253,6 +270,61 @@ export default function CheckoutView() {
           className="rounded-xl font-bold cursor-pointer px-6"
         >
           ورود یا ثبت‌نام
+        </Button>
+      </div>
+    );
+  }
+
+  // Cart Loading or Live Stock Verification Guard (Step 1)
+  if (checkoutStep === 1 && (!isCartLoaded || (cart.length > 0 && isStockLoading))) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-24 flex flex-col items-center justify-center text-center">
+        <Loader2 className="size-8 animate-spin text-primary mb-3" />
+        <p className="text-xs text-muted-foreground font-semibold">
+          در حال بررسی موجودی محصولات سبد خرید...
+        </p>
+      </div>
+    );
+  }
+
+  // Out-of-Stock / Insufficient Stock Guard (prevents entering checkout with unavailable items)
+  if (checkoutStep === 1 && unavailableItems.length > 0) {
+    return (
+      <div className="max-w-md mx-auto px-4 py-20 flex flex-col items-center justify-center text-center">
+        <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-6">
+          <AlertCircle className="size-8" />
+        </div>
+        <h2 className="text-lg font-black text-foreground mb-2">
+          امکان ورود به صفحه پرداخت وجود ندارد
+        </h2>
+        <p className="text-xs text-muted-foreground mb-5 leading-6">
+          محصولات زیر در حال حاضر ناموجود هستند یا موجودی آن‌ها کافی نیست. لطفاً
+          ابتدا سبد خرید خود را اصلاح کنید:
+        </p>
+        <div className="w-full rounded-2xl border border-destructive/30 bg-destructive/5 p-4 mb-6 flex flex-col gap-2 text-right">
+          {unavailableItems.map((item) => {
+            const info = stockMap?.[item.id];
+            const stockQty = info ? info.stock_quantity : item.stock_quantity ?? 0;
+            return (
+              <div
+                key={item.id}
+                className="flex items-center justify-between text-xs font-bold text-foreground"
+              >
+                <span className="truncate max-w-[70%]">{item.name}</span>
+                <span className="text-destructive shrink-0">
+                  {stockQty <= 0
+                    ? "ناموجود"
+                    : `موجودی: ${stockQty.toLocaleString("fa-IR")} عدد`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <Button
+          onClick={() => router.push("/cart")}
+          className="rounded-xl font-bold cursor-pointer px-6"
+        >
+          بازگشت به سبد خرید
         </Button>
       </div>
     );

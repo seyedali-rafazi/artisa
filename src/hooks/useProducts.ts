@@ -44,3 +44,29 @@ export function useProduct(id: string) {
     refetchOnMount: true,
   });
 }
+
+export interface ProductStockInfo {
+  exists: boolean;
+  stock_quantity: number;
+  status: string;
+  in_stock: boolean;
+  name?: string;
+  price?: number;
+}
+
+export type ProductStockMap = Record<string, ProductStockInfo>;
+
+export function useProductsStockCheck(productIds: string[]) {
+  const sortedIds = [...new Set(productIds.filter(Boolean))].sort();
+  return useQuery({
+    queryKey: ['products-stock-check', sortedIds],
+    queryFn: () =>
+      api.post<ProductStockMap>('/api/v1/products/stock-check', {
+        product_ids: sortedIds,
+      }),
+    enabled: sortedIds.length > 0,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+}

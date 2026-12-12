@@ -6,6 +6,7 @@ import { useFavorites, useFavoriteIds, useToggleFavorite } from "@/hooks/useFavo
 import { refreshAccessToken } from "@/lib/api"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { isProductOutOfStock } from "@/lib/utils"
 
 export interface CartItem {
   id: string
@@ -14,6 +15,7 @@ export interface CartItem {
   price: number
   quantity: number
   image: string
+  stock_quantity?: number
 }
 
 export interface Product {
@@ -37,6 +39,7 @@ export interface Product {
   description?: string
   descriptionEn?: string
   specifications?: Record<string, string>
+  stock_quantity?: number
 }
 
 export interface Address {
@@ -196,11 +199,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [cart, isCartLoaded])
 
   const addToCart = useCallback((product: Product) => {
+    if (isProductOutOfStock(product)) {
+      showToast(`محصول «${product.name}» در حال حاضر ناموجود است`, "error")
+      return
+    }
+
+    let blockedByStock = false
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id)
+      const maxStock = typeof product.stock_quantity === "number" ? product.stock_quantity : undefined
       if (existing) {
+        if (maxStock !== undefined && existing.quantity >= maxStock) {
+          blockedByStock = true
+          return prev
+        }
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === product.id
+            ? {
+                ...item,
+                quantity: item.quantity + 1,
+                stock_quantity: maxStock ?? item.stock_quantity,
+              }
+            : item
         )
       }
       return [
@@ -212,9 +232,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           price: product.price,
           quantity: 1,
           image: product.image,
+          stock_quantity: maxStock,
         },
       ]
     })
+
+    if (blockedByStock) {
+      showToast(`موجودی محصول «${product.name}» کافی نیست`, "error")
+      return
+    }
     showToast(`${product.name} به سبد خرید اضافه شد`, "success")
   }, [showToast])
 
@@ -227,10 +253,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setCart((prev) => prev.filter((item) => item.id !== productId))
       return
     }
+    let blockedReason: string | null = null
     setCart((prev) =>
-      prev.map((item) => (item.id === productId ? { ...item, quantity: qty } : item))
+      prev.map((item) => {
+        if (item.id !== productId) return item
+        if (typeof item.stock_quantity === "number") {
+          if (item.stock_quantity <= 0) {
+            blockedReason = `محصول «${item.name}» در حال حاضر ناموجود است`
+            return item
+          }
+          if (qty > item.stock_quantity) {
+            blockedReason = `حداکثر موجودی قابل سفارش برای «${item.name}» برابر با ${item.stock_quantity.toLocaleString("fa-IR")} عدد است`
+            return { ...item, quantity: item.stock_quantity }
+          }
+        }
+        return { ...item, quantity: qty }
+      })
     )
-  }, [])
+    if (blockedReason) {
+      showToast(blockedReason, "error")
+    }
+  }, [showToast])
 
   const clearCart = useCallback(() => {
     setCart([])

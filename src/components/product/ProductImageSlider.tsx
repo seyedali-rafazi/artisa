@@ -7,9 +7,9 @@ import {
   ChevronRight, 
   Maximize2, 
   ZoomIn, 
-  Sparkles,
   Layers
 } from "lucide-react"
+import { SpecialOfferBadgeIcon } from "../ui/ArtisaIcons"
 import { Swiper, SwiperSlide } from "swiper/react"
 import { Keyboard, A11y } from "swiper/modules"
 import type { Swiper as SwiperClass } from "swiper"
@@ -27,6 +27,7 @@ interface ProductImageSliderProps {
   oldPrice?: number
   price?: number
   category?: string
+  isOutOfStock?: boolean
 }
 
 export default function ProductImageSlider({
@@ -38,6 +39,7 @@ export default function ProductImageSlider({
   oldPrice,
   price,
   category,
+  isOutOfStock = false,
 }: ProductImageSliderProps) {
   const [activeIndex, setActiveIndex] = useState<number>(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false)
@@ -164,7 +166,11 @@ export default function ProductImageSlider({
                   sizes="(max-width: 768px) 100vw, 600px"
                   quality={85}
                   draggable={false}
-                  className="w-full h-full object-contain rounded-2xl transition-transform duration-300 group-hover/stage:scale-[1.02]"
+                  className={`w-full h-full object-contain rounded-2xl transition-transform duration-300 ${
+                    isOutOfStock
+                      ? "grayscale opacity-55"
+                      : "group-hover/stage:scale-[1.02]"
+                  }`}
                 />
 
                 {/* Subtle Hover Hint to indicate Zoom */}
@@ -177,16 +183,25 @@ export default function ProductImageSlider({
           ))}
         </Swiper>
 
+        {/* ─── Out of Stock Center Badge ─── */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/15 pointer-events-none">
+            <span className="px-5 py-2 rounded-2xl bg-neutral-900/85 text-white text-sm sm:text-base font-black tracking-wide shadow-lg backdrop-blur-sm border border-white/15">
+              ناموجود
+            </span>
+          </div>
+        )}
+
         {/* ─── Badges (Top right & left) ─── */}
         <div className="absolute top-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
-          {isSpecial && (
+          {!isOutOfStock && isSpecial && (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[11px] font-black shadow-lg shadow-rose-500/20 backdrop-blur-md">
-              <Sparkles className="size-3.5 fill-white animate-pulse" />
+              <SpecialOfferBadgeIcon className="size-3.5" />
               <span>پیشنهاد شگفت‌انگیز</span>
             </div>
           )}
 
-          {discountPercent !== null && (
+          {!isOutOfStock && discountPercent !== null && (
             <div className="inline-flex items-center justify-center size-8 rounded-full bg-rose-500 text-white text-xs font-black shadow-lg shadow-rose-500/30">
               {formatPersianNumber(discountPercent)}٪-
             </div>
@@ -298,7 +313,7 @@ export default function ProductImageSlider({
                   fill
                   sizes="80px"
                   draggable={false}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full object-cover ${isOutOfStock ? "grayscale opacity-60" : ""}`}
                   loading="lazy"
                 />
               </button>
@@ -315,6 +330,7 @@ export default function ProductImageSlider({
         initialIndex={activeIndex}
         productName={productName}
         category={category}
+        isOutOfStock={isOutOfStock}
         onIndexChange={(newIndex) => {
           setActiveIndex(newIndex)
           goToIndex(newIndex)

@@ -14,8 +14,6 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  Flame,
   Tag,
   Layers,
   RotateCcw,
@@ -23,6 +21,7 @@ import {
   Package,
   Loader2,
 } from "lucide-react";
+import { BestSellersIcon, SpecialOfferBadgeIcon } from "@/components/ui/ArtisaIcons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toStandardDigits, toPersianDigits } from "@/lib/utils";
@@ -667,7 +666,7 @@ export default function ProductsView({
               }`}
             >
               <div className="flex items-center gap-2 text-xs font-bold">
-                <Flame className="size-4 text-rose-500" />
+                <BestSellersIcon className="size-4 text-[#B5485D] dark:text-rose-400" />
                 <span>پرفروش‌ترین آثار</span>
               </div>
               <input
@@ -900,7 +899,7 @@ export default function ProductsView({
 
               {isSpecial && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                  <Sparkles className="size-3" />
+                  <SpecialOfferBadgeIcon className="size-3.5" />
                   <span>تخفیف‌دار</span>
                   <button
                     onClick={handleSpecialToggle}
@@ -914,7 +913,7 @@ export default function ProductsView({
 
               {isBestSeller && (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                  <Flame className="size-3" />
+                  <BestSellersIcon className="size-3.5" />
                   <span>پرفروش‌ترین</span>
                   <button
                     onClick={handleBestSellerToggle}
@@ -1178,7 +1177,7 @@ export default function ProductsView({
                 }`}
               >
                 <div className="flex items-center gap-2 text-xs">
-                  <Flame className="size-4 text-rose-500" />
+                  <BestSellersIcon className="size-4 text-[#B5485D] dark:text-rose-400" />
                   <span>فقط پرفروش‌ترین آثار</span>
                 </div>
                 <input

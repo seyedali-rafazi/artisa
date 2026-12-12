@@ -143,3 +143,14 @@ export function isProductNew(
   return false;
 }
 
+/**
+ * Checks whether a product is out of stock (stock_quantity <= 0).
+ */
+export function isProductOutOfStock(
+  product?: { stock_quantity?: number | null } | null
+): boolean {
+  if (!product) return false;
+  return typeof product.stock_quantity === "number" && product.stock_quantity <= 0;
+}
+
+

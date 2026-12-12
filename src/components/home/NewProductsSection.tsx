@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useLanguage } from "../LanguageContext";
 import ProductBox from "./ProductBox";
 import { useProducts, ProductsPaginatedResponse } from "@/hooks/useProducts";
-import { Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { NewArrivalsIcon } from "../ui/ArtisaIcons";
 
 // Swiper imports matching SpecialOffers
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -82,9 +83,9 @@ export default function NewProductsSection({
       <div className="flex items-end justify-between gap-4 mb-6">
         {/* Title, Badge & Subtitle */}
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <div className="size-8 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary border border-primary/25 shrink-0">
-              <Sparkles className="size-4 text-primary" />
+          <div className="flex items-center gap-2.5">
+            <div className="size-10 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/10 to-primary/5 dark:from-primary/25 dark:to-primary/10 flex items-center justify-center text-primary border border-primary/25 shadow-xs shrink-0">
+              <NewArrivalsIcon className="size-5 text-primary" />
             </div>
             <h2
               id="new-products-heading"

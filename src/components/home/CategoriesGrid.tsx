@@ -5,9 +5,9 @@ import {
   Frame,
   Gem,
   Gift,
-  Sparkles,
   Layers
 } from "lucide-react"
+import { ModernArtIcon } from "../ui/ArtisaIcons"
 
 const CATEGORIES = [
   {
@@ -33,7 +33,7 @@ const CATEGORIES = [
   {
     name: "هنر مدرن",
     filter: "هنر مدرن",
-    icon: Sparkles,
+    icon: ModernArtIcon,
   },
   {
     name: "هدایای هنری",

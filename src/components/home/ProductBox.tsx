@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useApp, Product } from "../AppContext";
 import { Button } from "../ui/button";
 import ProductImage from "../ui/ProductImage";
-import { Star, ShoppingCart, Heart, Sparkles } from "lucide-react";
-import { cn, isProductNew } from "@/lib/utils";
+import { Star, ShoppingCart, Heart } from "lucide-react";
+import { NewArrivalsIcon } from "../ui/ArtisaIcons";
+import { cn, isProductNew, isProductOutOfStock } from "@/lib/utils";
 
 interface ProductBoxProps {
   product: Product;
@@ -24,6 +25,7 @@ function ProductBoxComponent({
 
   const isInCart = !!cart.find((item) => item.id === product.id);
   const favorited = isFavorited(product.id);
+  const outOfStock = isProductOutOfStock(product);
 
   const isNew = isProductNew(product, 10);
   const hasDiscount = Boolean(
@@ -46,6 +48,7 @@ function ProductBoxComponent({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (outOfStock) return;
     addToCart(product);
   };
 
@@ -71,20 +74,33 @@ function ProductBoxComponent({
           alt={product.name}
           fill
           sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className={cn(
+            "w-full h-full object-cover transition-transform duration-300",
+            outOfStock
+              ? "grayscale opacity-55"
+              : "group-hover:scale-105"
+          )}
         />
+
+        {outOfStock && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/15 pointer-events-none">
+            <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900/85 text-white text-xs font-black tracking-wide shadow-md backdrop-blur-xs border border-white/15">
+              ناموجود
+            </span>
+          </div>
+        )}
 
         {/* Top-Right Overlay Badges (Discount and/or New Tag) */}
         <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5 pointer-events-none">
-          {hasDiscount && discountPercent > 0 && (
+          {!outOfStock && hasDiscount && discountPercent > 0 && (
             <div className="px-2 py-1 text-[10px] font-black text-white bg-primary rounded-lg shadow-xs">
               {`${discountPercent.toLocaleString("fa-IR")}٪ تخفیف`}
             </div>
           )}
 
-          {(isNew || badgeText) && (
+          {!outOfStock && (isNew || badgeText) && (
             <div className="px-2.5 py-1 text-[10px] font-bold text-white bg-emerald-600 dark:bg-emerald-500 rounded-lg shadow-xs flex items-center gap-1">
-              <Sparkles className="size-2.5" />
+              <NewArrivalsIcon className="size-3" />
               <span>{badgeText || "جدید"}</span>
             </div>
           )}
@@ -155,26 +171,44 @@ function ProductBoxComponent({
 
         {/* Price Row (Fixed consistent min-height with justify-end so prices and buttons always align) */}
         <div className="mt-auto flex flex-col justify-end min-h-[38px] md:min-h-[42px] gap-0.5 mb-4">
-          {hasDiscount && (
-            <span className="text-[10px] text-muted-foreground line-through decoration-primary/45 leading-tight">
-              {formatPrice(product.oldPrice!)}
+          {outOfStock ? (
+            <span className="text-xs md:text-sm font-black text-muted-foreground leading-tight">
+              ناموجود
             </span>
+          ) : (
+            <>
+              {hasDiscount && (
+                <span className="text-[10px] text-muted-foreground line-through decoration-primary/45 leading-tight">
+                  {formatPrice(product.oldPrice!)}
+                </span>
+              )}
+              <span className="text-xs md:text-sm font-black text-primary leading-tight">
+                {formatPrice(product.price)}
+              </span>
+            </>
           )}
-          <span className="text-xs md:text-sm font-black text-primary leading-tight">
-            {formatPrice(product.price)}
-          </span>
         </div>
 
         {/* Add to Cart Button */}
         <Button
           onClick={handleAddToCart}
-          variant={isInCart ? "outline" : "default"}
+          disabled={outOfStock}
+          variant={outOfStock ? "secondary" : isInCart ? "outline" : "default"}
           size="sm"
-          className="w-full gap-1.5 rounded-xl font-bold cursor-pointer transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+          className={cn(
+            "w-full gap-1.5 rounded-xl font-bold transition-transform duration-150",
+            outOfStock
+              ? "cursor-not-allowed opacity-70"
+              : "cursor-pointer hover:scale-[1.02] active:scale-95"
+          )}
         >
-          <ShoppingCart className="size-4" />
+          {!outOfStock && <ShoppingCart className="size-4" />}
           <span className="text-xs">
-            {isInCart ? "موجود در سبد" : "خرید محصول"}
+            {outOfStock
+              ? "ناموجود"
+              : isInCart
+                ? "موجود در سبد"
+                : "خرید محصول"}
           </span>
         </Button>
       </div>

@@ -4,6 +4,7 @@
  */
 
 import { Product } from '@/components/AppContext';
+import { isProductOutOfStock } from '@/lib/utils';
 import { ArticleItem } from '@/hooks/useBlog';
 import { FAQItem } from '@/hooks/useFaqs';
 
@@ -164,7 +165,9 @@ export function generateProductSchema(product: Product) {
       price: Math.round(product.price * 10), // Convert Toman to Rials for Schema.org standard compliance
       priceValidUntil: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       itemCondition: 'https://schema.org/NewCondition',
-      availability: 'https://schema.org/InStock',
+      availability: isProductOutOfStock(product)
+        ? 'https://schema.org/OutOfStock'
+        : 'https://schema.org/InStock',
       seller: {
         '@type': 'Organization',
         name: SITE_CONFIG.name,
