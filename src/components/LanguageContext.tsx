@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import React, { createContext, useContext } from "react"
+import React, { createContext, useContext } from "react";
 
 type LanguageContextType = {
-  dir: "rtl"
-  t: (key: string) => string
-}
+  dir: "rtl";
+  t: (key: string) => string;
+};
 
 const translations: Record<string, string> = {
   // Header
@@ -52,7 +52,7 @@ const translations: Record<string, string> = {
   // Categories
   categoriesTitle: "دسته‌بندی آثار هنری",
   categoryPainting: "تابلو نقاشی",
-  categoryWallArt: "هنر دیواری",
+  categoryWallArt: "لیپان آرت",
   categorySculpture: "مجسمه و دکوری",
   categoryFrame: "قاب و فریم",
   categoryModernArt: "هنر مدرن",
@@ -64,7 +64,8 @@ const translations: Record<string, string> = {
 
   // New Products
   newProductsTitle: "محصولات جدید آرتیسا",
-  newProductsSubtitle: "تازه‌ترین آثار هنری و تابلوهای نقاشی اضافه شده به گالری",
+  newProductsSubtitle:
+    "تازه‌ترین آثار هنری و تابلوهای نقاشی اضافه شده به گالری",
 
   // Blog
   blogTitle: "مجله هنر آرتیسا",
@@ -122,13 +123,12 @@ const translations: Record<string, string> = {
   paymentRejected: "فیش واریزی رد شده",
   paymentPending: "در انتظار پرداخت",
 
-
-
   // Footer
   newsletterTitle: "عضویت در خبرنامه آرتیسا",
   newsletterDesc: "از جدیدترین آثار و رویدادهای هنری باخبر شوید",
   subscribeBtn: "عضویت",
-  footerAbout: "گالری آنلاین آرتیسا از سال ۱۴۰۵ با هدف در دسترس قرار دادن آثار هنری اورجینال برای علاقه‌مندان هنر فعالیت می‌کند. ما پل ارتباطی بین هنرمندان ایرانی و هنردوستان سراسر کشور هستیم.",
+  footerAbout:
+    "گالری آنلاین آرتیسا از سال ۱۴۰۵ با هدف در دسترس قرار دادن آثار هنری اورجینال برای علاقه‌مندان هنر فعالیت می‌کند. ما پل ارتباطی بین هنرمندان ایرانی و هنردوستان سراسر کشور هستیم.",
   quickLinks: "دسترسی سریع",
   customerService: "خدمات مشتریان",
   copyright: "© ۱۴۰۵ کلیه حقوق برای گالری آرتیسا محفوظ است.",
@@ -180,30 +180,31 @@ const translations: Record<string, string> = {
   paymentRefunded: "بازگشت وجه",
   addToCartFromWishlist: "افزودن به سبد",
   removeFromWishlist: "حذف از علاقه‌مندی",
-  confirmDeleteAccount: "آیا مطمئن هستید که می‌خواهید حساب کاربری خود را حذف کنید؟ این عمل غیرقابل بازگشت است.",
+  confirmDeleteAccount:
+    "آیا مطمئن هستید که می‌خواهید حساب کاربری خود را حذف کنید؟ این عمل غیرقابل بازگشت است.",
   confirmDeleteAddress: "آیا می‌خواهید این آدرس را حذف کنید؟",
   confirm: "تأیید",
   loginToViewProfile: "برای مشاهده پروفایل ابتدا وارد شوید.",
   goToLogin: "ورود به حساب",
   profileSidebar: "منوی پروفایل",
   items: "قلم",
-}
+};
 
 const LanguageContext = createContext<LanguageContextType>({
   dir: "rtl",
   t: (key: string) => translations[key] ?? key,
-})
+});
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const t = (key: string): string => translations[key] ?? key
+  const t = (key: string): string => translations[key] ?? key;
 
   return (
     <LanguageContext.Provider value={{ dir: "rtl", t }}>
       {children}
     </LanguageContext.Provider>
-  )
+  );
 }
 
 export function useLanguage() {
-  return useContext(LanguageContext)
+  return useContext(LanguageContext);
 }

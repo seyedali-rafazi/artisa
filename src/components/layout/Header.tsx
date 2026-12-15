@@ -69,7 +69,8 @@ export default function Header() {
   useEffect(() => {
     setMounted(true);
     if (pathname.startsWith("/profile") && typeof window !== "undefined") {
-      const tab = new URLSearchParams(window.location.search).get("tab") || "profile";
+      const tab =
+        new URLSearchParams(window.location.search).get("tab") || "profile";
       setActiveProfileTab(tab);
     }
   }, [pathname]);
@@ -81,10 +82,18 @@ export default function Header() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
         return;
       }
-      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || e.key === "/") {
+      if (
+        ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
+        e.key === "/"
+      ) {
         e.preventDefault();
         if (typeof window !== "undefined" && window.innerWidth < 768) {
           setMobileMenuOpen(false);
@@ -128,10 +137,10 @@ export default function Header() {
 
   const categories = [
     { key: "categoryPainting", filter: "تابلو نقاشی" },
-    { key: "categoryWallArt", filter: "هنر دیواری" },
+    { key: "categoryWallArt", filter: "لیپان آرت" },
+    { key: "categoryModernArt", filter: "هنر مدرن" },
     { key: "categorySculpture", filter: "مجسمه و دکوری" },
     { key: "categoryFrame", filter: "قاب و فریم" },
-    { key: "categoryModernArt", filter: "هنر مدرن" },
     { key: "categoryGift", filter: "هدایای هنری" },
   ];
 
@@ -180,7 +189,6 @@ export default function Header() {
             </Link>
           </div>
 
-
           {/* Desktop Search bar — EXACT size and location with anchored suggestions dropdown */}
           <HeaderSearchBar
             isOpen={isDesktopSearchOpen}
@@ -188,11 +196,8 @@ export default function Header() {
             onClose={() => setIsDesktopSearchOpen(false)}
           />
 
-
-
           {/* Action icons (Cart, Profile Popup) */}
           <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
-
             {/* Cart Button */}
             <Link
               href="/cart"
@@ -212,10 +217,11 @@ export default function Header() {
               <div className="relative" ref={profileMenuRef}>
                 <button
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 md:px-3 md:py-2 rounded-full border transition-all cursor-pointer ${isOnProfile || profileMenuOpen
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-muted/20 text-foreground hover:border-primary hover:bg-primary/5"
-                    }`}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 md:px-3 md:py-2 rounded-full border transition-all cursor-pointer ${
+                    isOnProfile || profileMenuOpen
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-muted/20 text-foreground hover:border-primary hover:bg-primary/5"
+                  }`}
                   title="پروفایل کاربری"
                   aria-label="منوی پروفایل"
                   aria-expanded={profileMenuOpen}
@@ -253,10 +259,11 @@ export default function Header() {
                         <Link
                           href="/admin/dashboard"
                           onClick={() => setProfileMenuOpen(false)}
-                          className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors ${isOnAdmin
-                            ? "bg-primary/15 text-primary font-bold"
-                            : "text-foreground hover:bg-muted hover:text-primary"
-                            }`}
+                          className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors ${
+                            isOnAdmin
+                              ? "bg-primary/15 text-primary font-bold"
+                              : "text-foreground hover:bg-muted hover:text-primary"
+                          }`}
                           aria-current={isOnAdmin ? "page" : undefined}
                         >
                           <LayoutDashboard
@@ -273,10 +280,11 @@ export default function Header() {
                               key={tab}
                               href={href}
                               onClick={() => setProfileMenuOpen(false)}
-                              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors ${isActive
-                                ? "bg-primary/15 text-primary font-bold"
-                                : "text-foreground hover:bg-muted hover:text-primary"
-                                }`}
+                              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors ${
+                                isActive
+                                  ? "bg-primary/15 text-primary font-bold"
+                                  : "text-foreground hover:bg-muted hover:text-primary"
+                              }`}
                               aria-current={isActive ? "page" : undefined}
                             >
                               <Icon
@@ -335,8 +343,11 @@ export default function Header() {
               <div className="group relative flex h-12 items-center">
                 <Link
                   href="/products"
-                  className={`flex items-center gap-1.5 py-2 cursor-pointer transition-colors ${pathname === "/products" ? "text-primary font-bold" : "text-foreground hover:text-primary"
-                    }`}
+                  className={`flex items-center gap-1.5 py-2 cursor-pointer transition-colors ${
+                    pathname === "/products"
+                      ? "text-primary font-bold"
+                      : "text-foreground hover:text-primary"
+                  }`}
                 >
                   <span>{t("products")}</span>
                   <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-hover:rotate-180 group-hover:text-primary" />
@@ -398,7 +409,9 @@ export default function Header() {
       </header>
 
       {/* Mobile drawer — rendered outside header to avoid backdrop-blur transparency */}
-      <div className={`fixed inset-0 z-[60] md:hidden ${mobileMenuOpen && !isMobileSearchOpen ? "pointer-events-auto" : "pointer-events-none"}`}>
+      <div
+        className={`fixed inset-0 z-[60] md:hidden ${mobileMenuOpen && !isMobileSearchOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+      >
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
@@ -421,7 +434,9 @@ export default function Header() {
                   className="size-full object-cover rounded-full scale-110"
                 />
               </div>
-              <span className="text-sm font-extrabold text-foreground">{t("brandName")}</span>
+              <span className="text-sm font-extrabold text-foreground">
+                {t("brandName")}
+              </span>
             </div>
             <button
               type="button"
@@ -457,24 +472,31 @@ export default function Header() {
                 setMobileMenuOpen(false);
                 setSearchQuery("");
               }}
-              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${pathname === "/"
-                ? "bg-primary/15 text-primary"
-                : "hover:bg-muted hover:text-primary"
-                }`}
+              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${
+                pathname === "/"
+                  ? "bg-primary/15 text-primary"
+                  : "hover:bg-muted hover:text-primary"
+              }`}
             >
               {t("home")}
             </Link>
             {/* Products link & Collapsible Categories in Mobile Sidebar */}
             <div className="flex flex-col">
               <div
-                className={`flex items-center justify-between rounded-xl transition-colors ${pathname === "/products" ? "bg-primary/15 text-primary" : "hover:bg-muted"
-                  }`}
+                className={`flex items-center justify-between rounded-xl transition-colors ${
+                  pathname === "/products"
+                    ? "bg-primary/15 text-primary"
+                    : "hover:bg-muted"
+                }`}
               >
                 <Link
                   href="/products"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex-1 flex items-center text-start px-3 py-2.5 ${pathname === "/products" ? "text-primary font-bold" : "text-foreground hover:text-primary"
-                    }`}
+                  className={`flex-1 flex items-center text-start px-3 py-2.5 ${
+                    pathname === "/products"
+                      ? "text-primary font-bold"
+                      : "text-foreground hover:text-primary"
+                  }`}
                 >
                   <span>{t("products")}</span>
                 </Link>
@@ -485,8 +507,9 @@ export default function Header() {
                   aria-label="نمایش دسته‌بندی‌ها"
                 >
                   <ChevronDown
-                    className={`size-4 transition-transform duration-200 ${mobileCategoriesOpen ? "rotate-180 text-primary" : ""
-                      }`}
+                    className={`size-4 transition-transform duration-200 ${
+                      mobileCategoriesOpen ? "rotate-180 text-primary" : ""
+                    }`}
                   />
                 </button>
               </div>
@@ -518,30 +541,33 @@ export default function Header() {
             <Link
               href="/blog"
               onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${pathname === "/blog"
-                ? "bg-primary/15 text-primary"
-                : "hover:bg-muted hover:text-primary"
-                }`}
+              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${
+                pathname === "/blog"
+                  ? "bg-primary/15 text-primary"
+                  : "hover:bg-muted hover:text-primary"
+              }`}
             >
               {t("blog")}
             </Link>
             <Link
               href="/faq"
               onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${pathname === "/faq"
-                ? "bg-primary/15 text-primary"
-                : "hover:bg-muted hover:text-primary"
-                }`}
+              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${
+                pathname === "/faq"
+                  ? "bg-primary/15 text-primary"
+                  : "hover:bg-muted hover:text-primary"
+              }`}
             >
               {t("faqTitle")}
             </Link>
             <Link
               href="/track-order"
               onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${pathname === "/track-order"
-                ? "bg-primary/15 text-primary"
-                : "hover:bg-muted hover:text-primary"
-                }`}
+              className={`flex items-center text-start rounded-xl px-3 py-2.5 transition-colors ${
+                pathname === "/track-order"
+                  ? "bg-primary/15 text-primary"
+                  : "hover:bg-muted hover:text-primary"
+              }`}
             >
               {t("trackOrder")}
             </Link>
