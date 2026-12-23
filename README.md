@@ -67,19 +67,19 @@
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | [Next.js 16.2](https://nextjs.org/) (App Router) |
-| **Library** | [React 19.2](https://react.dev/) |
-| **Language** | [TypeScript 5.x](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) + PostCSS + `clsx` + `tailwind-merge` + `class-variance-authority` |
-| **UI Components** | Custom design system + `@base-ui/react` + [Lucide Icons](https://lucide.dev/) + [Swiper](https://swiperjs.com/) |
-| **State & Data Fetching** | [TanStack React Query v5](https://tanstack.com/query) + React Context API |
-| **Tables** | [TanStack Table v8](https://tanstack.com/table) |
-| **HTTP Client** | [Axios](https://axios-http.com/) |
-| **Forms & Validation** | [React Hook Form](https://react-hook-form.com/) + [Zod v4](https://zod.dev/) |
-| **Auth Integration** | `@react-oauth/google` + In-Memory Access Tokens + `HttpOnly` Refresh Cookies |
-| **Feedback & Dialogs** | [Sonner](https://sonner.emilkowal.ski/) toast notifications |
+| Layer                     | Technology                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Framework**             | [Next.js 16.2](https://nextjs.org/) (App Router)                                                                |
+| **Library**               | [React 19.2](https://react.dev/)                                                                                |
+| **Language**              | [TypeScript 5.x](https://www.typescriptlang.org/)                                                               |
+| **Styling**               | [Tailwind CSS v4](https://tailwindcss.com/) + PostCSS + `clsx` + `tailwind-merge` + `class-variance-authority`  |
+| **UI Components**         | Custom design system + `@base-ui/react` + [Lucide Icons](https://lucide.dev/) + [Swiper](https://swiperjs.com/) |
+| **State & Data Fetching** | [TanStack React Query v5](https://tanstack.com/query) + React Context API                                       |
+| **Tables**                | [TanStack Table v8](https://tanstack.com/table)                                                                 |
+| **HTTP Client**           | [Axios](https://axios-http.com/)                                                                                |
+| **Forms & Validation**    | [React Hook Form](https://react-hook-form.com/) + [Zod v4](https://zod.dev/)                                    |
+| **Auth Integration**      | `@react-oauth/google` + In-Memory Access Tokens + `HttpOnly` Refresh Cookies                                    |
+| **Feedback & Dialogs**    | [Sonner](https://sonner.emilkowal.ski/) toast notifications                                                     |
 
 ---
 
@@ -163,6 +163,7 @@ frontend/
 ### Installation
 
 1. **Navigate to the frontend directory**:
+
    ```bash
    cd frontend
    ```
@@ -207,18 +208,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 
 ## 📜 Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Starts the Next.js development server with hot reload on port `3000`. |
-| `npm run build` | Compiles and builds the production Next.js application. |
-| `npm run start` | Starts the production server (run `npm run build` first). |
-| `npm run lint` | Runs ESLint against the codebase. |
+| Command         | Description                                                           |
+| --------------- | --------------------------------------------------------------------- |
+| `npm run dev`   | Starts the Next.js development server with hot reload on port `3000`. |
+| `npm run build` | Compiles and builds the production Next.js application.               |
+| `npm run start` | Starts the production server (run `npm run build` first).             |
+| `npm run lint`  | Runs ESLint against the codebase.                                     |
 
 ---
 
 ## 🌐 Key Modules & Routes
 
 ### Public Pages
+
 - `/` — Homepage featuring hero slider, special offers, best sellers, and art categories.
 - `/products` — Full catalog view with real-time filtering, search, and pagination.
 - `/product/[id]` — Detailed view of an individual art piece, specifications, reviews, and add-to-cart.
@@ -228,6 +230,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 - `/contact-us`, `/about-us`, & `/terms` — Brand story, contact form, and terms & conditions.
 
 ### User Account & Orders
+
 - `/login` & `/register` — Authentication pages with email/password and Google OAuth.
 - `/forgot-password`, `/reset-password`, & `/verify-email` — Recovery and verification flows.
 - `/profile` — Dashboard for personal details, order history, address book, and saved wishlist.
@@ -236,6 +239,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 - `/track-order` — Public order status lookup using an order tracking code.
 
 ### Admin Dashboard
+
 - `/admin/dashboard` — Store metrics and overview.
 - `/admin/products` — Create, update, and remove catalog products and stock.
 - `/admin/special-offers` — Manage promotional campaigns.
@@ -250,6 +254,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 ## 🔌 Backend API Integration
 
 The frontend communicates with the **FastAPI Backend** via Axios and API helper modules configured in `src/lib/axios.ts` and `src/lib/api.ts`.
+
 - **Authentication Architecture**: Short-lived access tokens are kept strictly in application memory (`src/lib/auth-token.ts`), while refresh tokens are managed via backend-issued `HttpOnly`, `Secure`, and `SameSite` cookies with single-flight token rotation and automatic `401` retry interceptors. No authentication credentials are stored in `localStorage` or `sessionStorage`.
 - **Data Caching**: TanStack React Query (`@tanstack/react-query`) handles background refetching, caching, optimistic updates, and loading/error states.
 
