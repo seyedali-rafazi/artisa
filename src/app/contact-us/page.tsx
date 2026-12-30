@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ContactUsView } from "@/components/views/StaticPages";
-import { getSiteUrl } from "@/lib/seo";
+import { ContactUsView } from "@/features/contact/components/StaticPages";
+import { getSiteUrl } from "@/core/config/seo";
 
 export const metadata: Metadata = {
   title: "تماس با ما | مشاوره تخصصی خرید آثار هنری و تابلو",

@@ -1,6 +1,6 @@
 "use client"
 
-import CartView from "@/components/views/CartView"
+import CartView from "@/features/cart/components/CartView"
 
 export default function CartPage() {
   return <CartView />

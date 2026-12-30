@@ -35,9 +35,6 @@ importers:
       lucide-react:
         specifier: ^1.24.0
         version: 1.39.0(react@19.2.4)
-      nanoid:
-        specifier: ^3.3.18
-        version: 3.3.18
       next:
         specifier: 16.2.10
         version: 16.2.10(@babel/core@7.29.7(supports-color@7.2.0))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -53,9 +50,6 @@ importers:
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.2.18)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      source-map-js:
-        specifier: ^1.2.1
-        version: 1.2.1
       swiper:
         specifier: ^14.2.0
         version: 14.2.0

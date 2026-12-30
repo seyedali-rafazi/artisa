@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import BlogView from "@/components/views/BlogView";
-import { ArticleItem } from "@/hooks/useBlog";
-import { getSiteUrl, generateBreadcrumbSchema } from "@/lib/seo";
+import BlogView from "@/features/blog/components/BlogView";
+import { ArticleItem } from "@/features/blog/hooks/useBlog";
+import { getSiteUrl, generateBreadcrumbSchema } from "@/core/config/seo";
 
 export const metadata: Metadata = {
   title: "مجله هنر، دکوراسیون و دانستنی‌های گالری‌داری",

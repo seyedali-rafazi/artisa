@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import ProductsView from "@/components/views/ProductsView";
-import type { ProductsPaginatedResponse } from "@/hooks/useProducts";
-import { getSiteUrl, generateBreadcrumbSchema } from "@/lib/seo";
+import ProductsView from "@/features/products/components/ProductsView";
+import type { ProductsPaginatedResponse } from "@/features/products/hooks/useProducts";
+import { getSiteUrl, generateBreadcrumbSchema } from "@/core/config/seo";
 
 interface ProductsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;

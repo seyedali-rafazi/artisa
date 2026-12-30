@@ -1,7 +1,7 @@
 "use client"
 
 import React, { Suspense } from "react"
-import ProfileView from "@/components/views/ProfileView"
+import ProfileView from "@/features/profile/components/ProfileView"
 
 export default function ProfilePage() {
   return (

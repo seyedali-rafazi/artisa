@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import HomeView, { HomeInitialData } from "@/components/home/HomeView";
+import HomeView, { HomeInitialData } from "@/features/home/components/HomeView";
 
 export const metadata: Metadata = {
   title: "آرتیسا | گالری آنلاین تابلو نقاشی و هنر دیواری اورجینال",

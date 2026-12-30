@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { LanguageProvider } from "@/components/LanguageContext";
-import { AppProvider } from "@/components/AppContext";
-import AppShell from "@/components/layout/AppShell";
-import QueryProvider from "@/components/providers/QueryProvider";
+import { AppProviders } from "@/core/providers/AppProviders";
+import AppShell from "@/shared/components/layout/AppShell";
 import { Toaster } from "sonner";
 import {
   getSiteUrl,
   SITE_CONFIG,
   generateWebSiteSchema,
   generateOrganizationSchema,
-} from "@/lib/seo";
+} from "@/core/config/seo";
 
 const vazirmatn = localFont({
   src: [
@@ -123,14 +121,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <QueryProvider>
-          <LanguageProvider>
-            <AppProvider>
-              <AppShell>{children}</AppShell>
-              <Toaster position="top-right" dir="rtl" richColors closeButton />
-            </AppProvider>
-          </LanguageProvider>
-        </QueryProvider>
+        <AppProviders>
+          <AppShell>{children}</AppShell>
+          <Toaster position="top-right" dir="rtl" richColors closeButton />
+        </AppProviders>
       </body>
     </html>
   );

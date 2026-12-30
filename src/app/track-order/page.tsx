@@ -1,7 +1,7 @@
 "use client"
 
 import React, { Suspense } from "react"
-import TrackOrderView from "@/components/views/TrackOrderView"
+import TrackOrderView from "@/features/orders/components/TrackOrderView"
 import { Loader2 } from "lucide-react"
 
 export default function TrackOrderPage() {

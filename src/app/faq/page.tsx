@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import FaqView from '@/components/views/FaqView';
-import { FAQItem } from '@/hooks/useFaqs';
-import { getSiteUrl, generateFAQSchema, generateBreadcrumbSchema } from '@/lib/seo';
+import FaqView from '@/features/faq/components/FaqView';
+import { FAQItem } from '@/features/faq/hooks/useFaqs';
+import { getSiteUrl, generateFAQSchema, generateBreadcrumbSchema } from '@/core/config/seo';
 
 export const metadata: Metadata = {
   title: 'سوالات متداول | پاسخ به پرسش‌های خرید تابلو و آثار هنری',

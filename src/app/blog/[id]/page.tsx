@@ -1,13 +1,13 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import BlogDetailsView from "@/components/views/BlogDetailsView";
-import { ArticleItem } from "@/hooks/useBlog";
+import BlogDetailsView from "@/features/blog/components/BlogDetailsView";
+import { ArticleItem } from "@/features/blog/hooks/useBlog";
 import {
   getSiteUrl,
   generateArticleSchema,
   generateBreadcrumbSchema,
   getAbsoluteImageUrl,
-} from "@/lib/seo";
+} from "@/core/config/seo";
 
 interface BlogDetailPageProps {
   params: Promise<{ id: string }>;

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import TermsView from '@/components/views/TermsView';
-import { getSiteUrl, generateBreadcrumbSchema } from '@/lib/seo';
+import TermsView from '@/features/contact/components/TermsView';
+import { getSiteUrl, generateBreadcrumbSchema } from '@/core/config/seo';
 
 export const metadata: Metadata = {
   title: 'شرایط و قوانین | قوانین خرید، ارسال و ضمانت اصالت آثار',

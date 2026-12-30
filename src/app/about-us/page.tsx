@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import AboutUsView from "@/components/views/AboutUsView";
-import { getSiteUrl } from "@/lib/seo";
+import AboutUsView from "@/features/contact/components/AboutUsView";
+import { getSiteUrl } from "@/core/config/seo";
 
 export const metadata: Metadata = {
   title: "درباره ما | معرفی گالری آنلاین آثار هنری",

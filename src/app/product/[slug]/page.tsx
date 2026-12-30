@@ -1,13 +1,13 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ProductDetailsView from "@/components/views/ProductDetailsView";
-import { Product } from "@/components/AppContext";
+import ProductDetailsView from "@/features/products/components/ProductDetailsView";
+import type { Product } from "@/shared/types";
 import {
   getSiteUrl,
   generateProductSchema,
   generateBreadcrumbSchema,
   getAbsoluteImageUrl,
-} from "@/lib/seo";
+} from "@/core/config/seo";
 
 export const revalidate = 300;
 
