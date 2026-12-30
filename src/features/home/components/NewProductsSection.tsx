@@ -55,7 +55,7 @@ export default function NewProductsSection({
   if (isLoading && !initialProducts) {
     return (
       <section className="w-full">
-        <div className="flex flex-col gap-1 mb-8">
+        <div className="flex flex-col items-center sm:items-start gap-1 mb-8">
           <div className="h-6 w-48 bg-muted rounded-lg animate-pulse" />
           <div className="h-3 w-72 bg-muted/60 rounded-md animate-pulse mt-1" />
           <div className="h-1 w-12 bg-primary/40 rounded-full mt-2" />
@@ -80,30 +80,31 @@ export default function NewProductsSection({
   return (
     <section className="w-full" aria-labelledby="new-products-heading">
       {/* ─── Section Header ─── */}
-      <div className="flex items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col items-center text-center gap-2 sm:flex-row sm:items-end sm:justify-between sm:text-start sm:gap-4 mb-6">
         {/* Title, Badge & Subtitle */}
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2.5">
-            <div className="size-10 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/10 to-primary/5 dark:from-primary/25 dark:to-primary/10 flex items-center justify-center text-primary border border-primary/25 shadow-xs shrink-0">
+        <div className="flex flex-col items-center sm:items-start gap-1.5">
+          <div className="flex items-center justify-center sm:justify-start gap-2.5">
+            <div className="hidden sm:flex size-10 rounded-2xl bg-gradient-to-br from-primary/15 via-primary/10 to-primary/5 dark:from-primary/25 dark:to-primary/10 items-center justify-center text-primary border border-primary/25 shadow-xs shrink-0">
               <NewArrivalsIcon className="size-5 text-primary" />
             </div>
             <h2
               id="new-products-heading"
-              className="text-xl md:text-2xl font-black text-foreground"
+              className="text-xl md:text-2xl font-black text-heading"
             >
               {t("newProductsTitle") || "محصولات جدید آرتیسا"}
             </h2>
           </div>
+          <div className="h-1 w-12 bg-primary rounded-full sm:hidden" />
         </div>
 
         {/* Header Action: View All Link */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/products?sort_by=created_at&sort_order=desc"
-            className="text-xs md:text-sm font-bold text-primary hover:text-primary-hover flex items-center gap-1 transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary/5"
+            className="text-xs md:text-sm font-bold text-primary hover:text-primary-hover flex items-center gap-1 whitespace-nowrap transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary/5"
           >
             <span>{t("viewAll") || "مشاهده همه"}</span>
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 shrink-0" />
           </Link>
         </div>
       </div>
