@@ -390,13 +390,27 @@ export default function HomeGallerySection({
       {/* Main Content Container */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* RTL Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7 sm:mb-9">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 sm:mb-9">
           {/* Right-Aligned Title Stack */}
-          <div className="flex flex-col items-start text-start">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFECE6] dark:bg-primary/15 border border-border/80 dark:border-primary/25 text-[#8A6D35] dark:text-primary text-xs font-bold shadow-[0_2px_8px_rgba(42,36,28,0.04)] mb-2.5">
-              {badgeIcon}
-              <span>{badgeLabel}</span>
+          <div className="flex flex-col items-start text-start w-full sm:w-auto">
+            {/* Top Row: Pill Badge (Right) + Compact View All on Mobile (Left) */}
+            <div className="flex items-center justify-between gap-2 w-full sm:w-auto mb-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFECE6] dark:bg-primary/15 border border-border/80 dark:border-primary/25 text-[#8A6D35] dark:text-primary text-xs font-bold shadow-[0_2px_8px_rgba(42,36,28,0.04)]">
+                {badgeIcon}
+                <span>{badgeLabel}</span>
+              </div>
+
+              {viewAllHref && (
+                <Link
+                  href={viewAllHref}
+                  className="group/btn sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/90 dark:bg-card border border-border/80 hover:border-primary text-[11px] font-bold text-heading hover:text-primary-dark dark:hover:text-primary shadow-[0_4px_12px_-4px_rgba(42,36,28,0.08)] transition-all duration-300 whitespace-nowrap shrink-0"
+                >
+                  <span>{viewAllLabel}</span>
+                  <span className="flex items-center justify-center size-5 rounded-full bg-background dark:bg-secondary border border-border group-hover/btn:bg-primary group-hover/btn:border-primary group-hover/btn:text-white transition-all duration-300">
+                    <ChevronLeft className="size-3 stroke-[2.2] transition-transform duration-300 group-hover/btn:-translate-x-0.5" />
+                  </span>
+                </Link>
+              )}
             </div>
 
             {/* Section Title */}
@@ -422,11 +436,11 @@ export default function HomeGallerySection({
             )}
           </div>
 
-          {/* Optional Left-Side View All Action */}
+          {/* Desktop Left-Side View All Action */}
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="group/btn self-start sm:self-end inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/90 dark:bg-card border border-border/80 hover:border-primary text-xs sm:text-sm font-bold text-heading hover:text-primary-dark dark:hover:text-primary shadow-[0_4px_14px_-4px_rgba(42,36,28,0.08)] hover:shadow-[0_6px_18px_-4px_rgba(184,147,78,0.22)] transition-all duration-300 whitespace-nowrap shrink-0"
+              className="group/btn hidden sm:inline-flex self-end items-center gap-2 px-4 py-2 rounded-full bg-card/90 dark:bg-card border border-border/80 hover:border-primary text-sm font-bold text-heading hover:text-primary-dark dark:hover:text-primary shadow-[0_4px_14px_-4px_rgba(42,36,28,0.08)] hover:shadow-[0_6px_18px_-4px_rgba(184,147,78,0.22)] transition-all duration-300 whitespace-nowrap shrink-0"
             >
               <span>{viewAllLabel}</span>
               <span className="flex items-center justify-center size-6 rounded-full bg-background dark:bg-secondary border border-border group-hover/btn:bg-primary group-hover/btn:border-primary group-hover/btn:text-white transition-all duration-300">

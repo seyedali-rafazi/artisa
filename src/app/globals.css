@@ -247,6 +247,15 @@
   }
 }
 
+/* Hero Banner full-width Swiper SSR override */
+.hero-banner-swiper:not(.swiper-initialized) .swiper-wrapper {
+  gap: 0 !important;
+}
+.hero-banner-swiper:not(.swiper-initialized) .swiper-slide {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 /* Swiper equal height slides & 60FPS GPU acceleration */
 .new-products-swiper .swiper-wrapper,
 .special-offers-swiper .swiper-wrapper,
