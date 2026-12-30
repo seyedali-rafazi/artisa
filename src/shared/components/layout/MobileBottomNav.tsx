@@ -62,21 +62,21 @@ export default function MobileBottomNav() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pointer-events-none md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 px-2.5 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pointer-events-none md:hidden"
       dir="rtl"
     >
       <nav
         aria-label="منوی اصلی موبایل"
-        className="pointer-events-auto mx-auto max-w-md rounded-[20px] border border-border/60 bg-card/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.07)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
+        className="pointer-events-auto mx-auto max-w-lg rounded-[24px] border border-border/60 bg-card/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.07)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.35)]"
       >
-        <ul className="grid grid-cols-5 items-center px-1 py-1.5">
+        <ul className="grid grid-cols-5 items-center px-1.5 py-2.5">
           {navItems.map(({ href, label, icon: Icon, isActive, onClick, badge }) => (
             <li key={href} className="flex min-w-0 justify-center">
               <Link
                 href={href}
                 onClick={onClick}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl py-1 px-0.5 transition-all duration-200 active:scale-95 ${
+                className={`flex w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl py-1.5 px-1 transition-all duration-200 active:scale-95 ${
                   isActive
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
@@ -84,17 +84,17 @@ export default function MobileBottomNav() {
               >
                 <span className="relative flex items-center justify-center">
                   <Icon
-                    className="size-[19px] transition-transform duration-200"
+                    className="size-[22px] transition-transform duration-200"
                     strokeWidth={isActive ? 2 : 1.55}
                   />
                   {badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-primary-foreground">
+                    <span className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground">
                       {badge}
                     </span>
                   )}
                 </span>
                 <span
-                  className={`max-w-full truncate text-[10px] leading-tight whitespace-nowrap ${
+                  className={`max-w-full truncate text-[11px] leading-tight whitespace-nowrap ${
                     isActive ? "font-bold" : "font-medium"
                   }`}
                 >

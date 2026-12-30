@@ -149,11 +149,11 @@ export default function Footer() {
               <Link href="/" className="inline-flex items-center gap-3 group">
                 <div className="relative flex items-center justify-center shrink-0 rounded-xl overflow-hidden dark:bg-white/95 dark:p-1">
                   <Image
-                    src="/logo.png"
+                    src="/images/logo-transparent.png"
                     alt="لوگوی آرتیسا"
                     width={80}
-                    height={80}
-                    className="h-14 w-auto object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
+                    height={98}
+                    className="h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <span className="text-3xl font-black tracking-tight text-[#2B221A] dark:text-foreground">

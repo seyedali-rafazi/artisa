@@ -16,13 +16,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { showLogin } = useAuthContext()
   const isAdminRoute = pathname?.startsWith('/admin')
+  const isAuthRoute = pathname === '/login' || pathname === '/register'
   const isHomeRoute = pathname === '/'
 
-  if (isAdminRoute) {
+  if (isAdminRoute || isAuthRoute) {
     return (
       <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
         {children}
-        {showLogin && <LoginDialog />}
+        {!isAuthRoute && showLogin && <LoginDialog />}
       </div>
     )
   }

@@ -223,68 +223,69 @@ export default function Header() {
       <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-md">
         {/* Mobile Header */}
         <div
-          className="flex items-center justify-between px-3.5 py-2 md:hidden"
+          className="grid grid-cols-3 items-center px-3.5 py-1.5 md:hidden"
           dir="rtl"
         >
           {/* Search Button (Right) */}
           <button
             type="button"
             onClick={() => setIsMobileSearchOpen(true)}
-            className="flex size-9 items-center justify-center rounded-full border border-border/60 bg-card/90 text-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-all cursor-pointer"
+            className="justify-self-start flex size-10 items-center justify-center rounded-full text-primary hover:bg-primary/5 active:scale-95 transition-all cursor-pointer"
             title="جستجو"
             aria-label="جستجو"
           >
-            <Search className="size-[18px]" strokeWidth={1.65} />
+            <Search className="size-5 text-primary" />
           </button>
 
-          {/* Circular Brand Logo (Center) */}
+          {/* Brand Logo (Center) */}
           <Link
             href="/"
             onClick={() => {
               setSearchQuery("");
             }}
             aria-label={t("brandName")}
-            className="group flex items-center justify-center cursor-pointer"
+            className="justify-self-center group flex items-center justify-center cursor-pointer"
           >
-            <div className="relative size-9 rounded-full overflow-hidden bg-white border border-border/70 flex items-center justify-center p-0.5 ring-1 ring-primary/20 transition-transform group-hover:scale-105">
-              <Image
-                src="/logo.png"
-                alt={t("brandName")}
-                width={72}
-                height={72}
-                className="size-full object-cover rounded-full scale-110"
-                priority
-              />
-            </div>
+            <Image
+              src="/images/logo-transparent.png"
+              alt={t("brandName")}
+              width={140}
+              height={172}
+              className="h-12 w-auto object-contain transition-transform group-hover:scale-105"
+              priority
+            />
           </Link>
 
           {/* Profile / Login Button (Left) */}
           {user ? (
-            <div className="relative" ref={mobileProfileMenuRef}>
+            <div className="justify-self-end relative" ref={mobileProfileMenuRef}>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                className={`flex size-9 items-center justify-center rounded-full border active:scale-95 transition-all cursor-pointer ${
+                className={`flex items-center gap-1 rounded-full px-2 py-2 active:scale-95 transition-all cursor-pointer ${
                   isOnProfile || profileMenuOpen
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border/60 bg-card/90 text-foreground hover:border-primary/50 hover:text-primary"
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground hover:bg-primary/5"
                 }`}
                 title="پروفایل کاربری"
                 aria-label="منوی پروفایل"
                 aria-expanded={profileMenuOpen}
               >
-                <User className="size-[18px]" strokeWidth={1.65} />
+                <User className="size-5 text-primary" />
+                <ChevronDown
+                  className={`size-3.5 text-primary transition-transform duration-200 ${profileMenuOpen ? "rotate-180" : ""}`}
+                />
               </button>
               {profileDropdown}
             </div>
           ) : (
             <Link
               href="/login"
-              className="flex size-9 items-center justify-center rounded-full border border-border/60 bg-card/90 text-foreground hover:border-primary/50 hover:text-primary active:scale-95 transition-all cursor-pointer"
+              className="justify-self-end flex size-10 items-center justify-center rounded-full text-primary hover:bg-primary/5 active:scale-95 transition-all cursor-pointer"
               title={t("loginSignup")}
               aria-label={t("loginSignup")}
             >
-              <User className="size-[18px]" strokeWidth={1.65} />
+              <User className="size-5 text-primary" />
             </Link>
           )}
         </div>
@@ -301,10 +302,10 @@ export default function Header() {
               className="flex cursor-pointer items-center gap-2.5 group"
             >
               <Image
-                src="/logo.png"
+                src="/images/logo-transparent.png"
                 alt={t("brandName")}
-                width={160}
-                height={160}
+                width={140}
+                height={172}
                 className="h-11 w-auto object-contain transition-transform group-hover:scale-105"
                 priority
               />
