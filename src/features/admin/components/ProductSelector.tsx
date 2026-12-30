@@ -194,7 +194,7 @@ export default function ProductSelector({
         >
           <option value="">همه دسته‌بندی‌ها</option>
           <option value="تابلو نقاشی">تابلو نقاشی</option>
-          <option value="هنر دیواری">هنر دیواری</option>
+          <option value="لیپان آرت">لیپان آرت</option>
           <option value="مجسمه و دکوری">مجسمه و دکوری</option>
           <option value="قاب و فریم">قاب و فریم</option>
           <option value="هنر مدرن">هنر مدرن</option>

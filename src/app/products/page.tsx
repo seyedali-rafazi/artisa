@@ -46,9 +46,9 @@ export async function generateMetadata({ searchParams }: ProductsPageProps): Pro
     };
   }
 
-  const title = "خرید انواع تابلو نقاشی اورجینال و هنر دیواری مدرن | آرتیسا";
+  const title = "خرید انواع تابلو نقاشی اورجینال و لیپان آرت مدرن | آرتیسا";
   const description =
-    "فروشگاه آنلاین تابلو نقاشی، هنر دیواری، مجسمه، قاب و فریم، و هدایای هنری با بالاترین کیفیت، گواهی اصالت اثر و ارسال به سراسر کشور در گالری هنری آرتیسا.";
+    "فروشگاه آنلاین تابلو نقاشی، لیپان آرت، مجسمه، قاب و فریم، و هدایای هنری با بالاترین کیفیت، گواهی اصالت اثر و ارسال به سراسر کشور در گالری هنری آرتیسا.";
 
   return {
     title,
@@ -74,7 +74,8 @@ async function getInitialProducts(
   params: { [key: string]: string | string[] | undefined }
 ): Promise<ProductsPaginatedResponse | undefined> {
   const query = new URLSearchParams();
-  query.set("limit", "12");
+  const limitParam = typeof params.limit === "string" && ["12", "24", "36"].includes(params.limit) ? params.limit : "12";
+  query.set("limit", limitParam);
   query.set("page", typeof params.page === "string" ? params.page : "1");
   query.set("sort_by", typeof params.sort_by === "string" ? params.sort_by : "created_at");
   query.set("sort_order", typeof params.sort_order === "string" ? params.sort_order : "desc");

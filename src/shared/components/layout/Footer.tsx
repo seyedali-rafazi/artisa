@@ -64,6 +64,7 @@ const quickLinks = [
   { href: "/", label: "صفحه اصلی" },
   { href: "/products", label: "آثار هنری" },
   { href: "/blog", label: "مجله هنر" },
+  { href: "/faq", label: "سوالات متداول" },
   { href: "/about-us", label: "درباره ما" },
   { href: "/contact-us", label: "تماس با ما" },
 ]
@@ -76,43 +77,41 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative w-full mt-20 overflow-hidden pb-20 md:pb-0 text-[#2D241C] dark:text-foreground">
-      {/* Main Painterly Footer Body with Top Organic Wave Mask */}
-      <div className="relative w-full bg-gradient-to-l from-[#F2E6D6] via-[#F5E8D8] to-[#F1E4D3] dark:from-[#1F1C19] dark:via-[#231F1B] dark:to-[#1E1B18]">
-        {/* Top Organic Wave Mask (clips painting & background cleanly along the curve) */}
-        <div className="relative z-20 w-full pointer-events-none select-none">
-          {/* Top page-bg strip holding the centered hairline + palette circle */}
-          <div className="w-full bg-[#F7F5F2] dark:bg-background pt-6 pb-1">
-            <div className="relative z-30 max-w-2xl mx-auto px-6 flex items-center justify-center">
-              <div className="flex-1 h-px bg-gradient-to-l from-[#D4C3AE] to-transparent dark:from-border" />
-              <div className="mx-3 flex size-12 items-center justify-center rounded-full bg-[#FAF6F0] dark:bg-card border border-white/90 dark:border-border shadow-[0_6px_20px_rgba(92,70,42,0.12)] text-[#B48E45]">
-                <PaletteBadgeIcon className="size-6" />
-              </div>
-              <div className="flex-1 h-px bg-gradient-to-r from-[#D4C3AE] to-transparent dark:from-border" />
-            </div>
+    <footer className="relative w-full mt-10 md:mt-14 overflow-hidden pb-20 md:pb-0 text-foreground">
+      {/* Centered hairline + palette circle floating cleanly above the top wave */}
+      <div className="relative z-30 w-full pointer-events-none select-none pt-4 -mb-6">
+        <div className="max-w-2xl mx-auto px-6 flex items-center justify-center">
+          <div className="flex-1 h-px bg-gradient-to-l from-[#D8D3CA] to-transparent dark:from-border" />
+          <div className="mx-3 flex size-12 items-center justify-center rounded-full bg-card border border-border/80 shadow-[0_6px_20px_rgba(42,36,28,0.08)] text-primary">
+            <PaletteBadgeIcon className="size-6" />
           </div>
+          <div className="flex-1 h-px bg-gradient-to-r from-[#D8D3CA] to-transparent dark:from-border" />
+        </div>
+      </div>
 
-          {/* Inverted top wave mask: fills ABOVE the curve with page background */}
-          <div className="relative -mt-6 w-full overflow-hidden leading-none">
-            <svg
-              viewBox="0 0 1440 86"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-              className="w-full h-12 sm:h-16 md:h-20 block"
-            >
-              <path
-                d="M0 0H1440V12C1255 18 1050 56 760 72C460 88 190 78 0 32V0Z"
-                className="fill-[#F7F5F2] dark:fill-background"
-              />
-              <path
-                d="M0 32C190 78 460 88 760 72C1050 56 1255 18 1440 12"
-                stroke="rgba(255,255,255,0.75)"
-                strokeWidth="2"
-                className="dark:stroke-white/10"
-              />
-            </svg>
-          </div>
+      {/* Main Painterly Footer Body with Top Organic Wave Mask */}
+      <div className="relative w-full bg-gradient-to-l from-[#EFECE6] via-[#F2EFEA] to-[#EDEAE3] dark:from-[#1F1C19] dark:via-[#231F1B] dark:to-[#1E1B18]">
+        {/* Inverted top wave mask: fills ABOVE the curve with page background cleanly */}
+        <div className="relative z-20 w-full overflow-hidden leading-none pointer-events-none select-none">
+          <svg
+            viewBox="0 0 1440 86"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+            className="w-full h-12 sm:h-16 md:h-20 block"
+          >
+            <path
+              d="M0 0H1440V12C1255 18 1050 56 760 72C460 88 190 78 0 32V0Z"
+              className="fill-background"
+            />
+            <path
+              d="M0 32C190 78 460 88 760 72C1050 56 1255 18 1440 12"
+              stroke="#B8934E"
+              strokeOpacity="0.22"
+              strokeWidth="1.5"
+              className="dark:stroke-white/10"
+            />
+          </svg>
         </div>
 
         {/* Decorative Framed Painting on Left (Desktop) — sits cleanly beneath top & bottom waves */}
@@ -149,11 +148,11 @@ export default function Footer() {
               <Link href="/" className="inline-flex items-center gap-3 group">
                 <div className="relative flex items-center justify-center shrink-0 rounded-xl overflow-hidden dark:bg-white/95 dark:p-1">
                   <Image
-                    src="/logo.png"
+                    src="/images/logo-transparent.png"
                     alt="لوگوی آرتیسا"
                     width={80}
-                    height={80}
-                    className="h-14 w-auto object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
+                    height={98}
+                    className="h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <span className="text-3xl font-black tracking-tight text-[#2B221A] dark:text-foreground">
@@ -173,7 +172,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="تلگرام آرتیسا"
-                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E6E2DA] dark:bg-muted text-heading dark:text-foreground hover:bg-primary hover:text-white transition-all duration-200 shadow-xs"
                 >
                   <TelegramIcon className="size-4" />
                 </a>
@@ -182,7 +181,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="اینستاگرام آرتیسا"
-                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E6E2DA] dark:bg-muted text-heading dark:text-foreground hover:bg-primary hover:text-white transition-all duration-200 shadow-xs"
                 >
                   <InstagramIcon className="size-4" />
                 </a>
@@ -191,14 +190,14 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="پیام‌رسان بله آرتیسا"
-                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E6E2DA] dark:bg-muted text-heading dark:text-foreground hover:bg-primary hover:text-white transition-all duration-200 shadow-xs"
                 >
                   <BaleIcon className="size-4" />
                 </a>
                 <a
                   href="tel:09194440839"
                   aria-label="تماس تلفنی با آرتیسا"
-                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E6E2DA] dark:bg-muted text-heading dark:text-foreground hover:bg-primary hover:text-white transition-all duration-200 shadow-xs"
                 >
                   <Phone className="size-4" />
                 </a>
@@ -206,7 +205,7 @@ export default function Footer() {
             </div>
 
             {/* Column 2: Quick Links */}
-            <div className="flex flex-col lg:col-span-3 lg:border-r lg:border-[#D7C8B4]/80 dark:lg:border-border lg:pr-7">
+            <div className="flex flex-col lg:col-span-3 lg:border-r lg:border-[#DDD8CE] dark:lg:border-border lg:pr-7">
               <div className="mb-4">
                 <h3 className="text-base sm:text-lg font-extrabold text-[#2B221A] dark:text-foreground">
                   لینک‌های سریع
@@ -231,16 +230,16 @@ export default function Footer() {
 
             {/* Column 3: Elevated Newsletter Card */}
             <div className="md:col-span-2 lg:col-span-5 pt-4 lg:pt-0">
-              <div className="relative bg-[#F8F0E5]/95 dark:bg-card/95 backdrop-blur-sm rounded-[26px] border border-white/85 dark:border-border shadow-[0_18px_45px_-14px_rgba(92,70,42,0.18)] px-5 sm:px-7 pt-10 pb-7 text-center">
+              <div className="relative bg-card/95 backdrop-blur-sm rounded-[26px] border border-border/80 shadow-[0_18px_45px_-14px_rgba(42,36,28,0.1)] px-5 sm:px-7 pt-10 pb-7 text-center">
                 {/* Floating Gold Mail Badge */}
-                <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-[#C49A52] to-[#A67C37] text-white shadow-[0_6px_16px_rgba(180,142,69,0.42)] ring-4 ring-[#F3E7D7]/70 dark:ring-background">
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-[#C49A52] to-[#A67C37] text-white shadow-[0_6px_16px_rgba(180,142,69,0.38)] ring-4 ring-[#EFECE6] dark:ring-background">
                   <Mail className="size-5" />
                 </div>
 
-                <h3 className="text-base sm:text-lg font-extrabold text-[#2B221A] dark:text-foreground">
+                <h3 className="text-base sm:text-lg font-extrabold text-heading">
                   با ما در ارتباط باشید
                 </h3>
-                <p className="text-xs text-[#6B5E51] dark:text-muted-foreground leading-6 mt-2 mb-5 max-w-[260px] mx-auto">
+                <p className="text-xs text-muted-foreground leading-6 mt-2 mb-5 max-w-[260px] mx-auto">
                   برای دریافت جدیدترین آثار و رویدادهای هنری، در خبرنامه ما عضو
                   شوید.
                 </p>
@@ -262,7 +261,7 @@ export default function Footer() {
           >
             <path
               d="M0 44C120 10 260 12 460 22C740 36 1040 4 1280 12C1360 15 1410 28 1440 44V60H0V44Z"
-              className="fill-[#F8F1E6] dark:fill-[#191714]"
+              className="fill-background dark:fill-[#191714]"
             />
             <path
               d="M0 44C120 10 260 12 460 22C740 36 1040 4 1280 12C1360 15 1410 28 1440 44"
@@ -275,7 +274,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Utility Strip: Enamad (Right) | Copyright (Center) | Back to Top (Left) */}
-      <div className="relative z-10 w-full bg-[#F8F1E6] dark:bg-[#191714] pb-5 pt-2">
+      <div className="relative z-10 w-full bg-background dark:bg-[#191714] pb-5 pt-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Right: Real Enamad Trust Seal Badge with Starless Default Fallback */}
           <a
@@ -284,9 +283,9 @@ export default function Footer() {
             rel="noopener noreferrer"
             href="https://trustseal.enamad.ir/?id=7352328&Code=7BqlwwHJpl8BrEYtSYJy57I9ZTYMjBPg"
             title="نماد اعتماد الکترونیکی گالری آرتیسا"
-            className="inline-flex items-center gap-3 rounded-2xl border border-[#D8CBB8] dark:border-border bg-[#FCF8F2] dark:bg-card px-3.5 py-2 shadow-xs hover:border-[#B48E45] hover:shadow-md transition-all group"
+            className="inline-flex items-center gap-3 rounded-2xl border border-border bg-card px-3.5 py-2 shadow-xs hover:border-primary hover:shadow-md transition-all group"
           >
-            <span className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-white p-1 border border-[#E6DAC8] shadow-2xs overflow-hidden">
+            <span className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-white p-1 border border-border/70 shadow-2xs overflow-hidden">
               {/* Default starless Enamad image — always visible until live image succeeds */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

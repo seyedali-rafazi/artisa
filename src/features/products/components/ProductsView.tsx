@@ -1,10 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useProducts, ProductsQueryParams, ProductsPaginatedResponse } from "@/features/products/hooks/useProducts";
-import ProductBox from "@/features/products/components/ProductBox";
+import {
+  useProducts,
+  ProductsQueryParams,
+  ProductsPaginatedResponse,
+} from "@/features/products/hooks/useProducts";
+import GalleryProductCard from "@/features/products/components/GalleryProductCard";
 import { useLanguage } from "@/core/providers/LanguageProvider";
 import { useSearch } from "@/core/providers/SearchContext";
 import { useScrollLock } from "@/shared/hooks/useScrollLock";
@@ -14,19 +18,34 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Tag,
-  Layers,
   RotateCcw,
   Check,
   Package,
   Loader2,
+  Home,
+  LayoutGrid,
+  Image as ImageIcon,
+  Palette,
+  Landmark,
+  Frame,
+  Gift,
+  ArrowUpDown,
 } from "lucide-react";
-import { BestSellersIcon, SpecialOfferBadgeIcon } from "@/shared/components/ui/ArtisaIcons";
+import {
+  BestSellersIcon,
+  SpecialOfferBadgeIcon,
+  ModernArtIcon,
+} from "@/shared/components/ui/ArtisaIcons";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { toStandardDigits, toPersianDigits } from "@/shared/utils";
 
-// Helper to parse price input: converts Persian/Arabic digits, strips non-digits (commas, spaces)
+const SLIDER_MIN = 0;
+const SLIDER_MAX = 15_000_000;
+const SLIDER_STEP = 100_000;
+
 function parsePriceInput(val: string | number | null | undefined): number | undefined {
   if (val === null || val === undefined || val === "") return undefined;
   const standard = toStandardDigits(String(val)).replace(/[^0-9]/g, "");
@@ -35,7 +54,6 @@ function parsePriceInput(val: string | number | null | undefined): number | unde
   return isNaN(num) || num < 0 ? undefined : num;
 }
 
-// Helper to format price for input display with thousands separator in Persian digits
 function formatPriceInput(val: number | string | undefined | null): string {
   if (val === null || val === undefined || val === "") return "";
   const num = typeof val === "number" ? val : parsePriceInput(val);
@@ -43,38 +61,29 @@ function formatPriceInput(val: number | string | undefined | null): string {
   return toPersianDigits(num.toLocaleString("en-US"));
 }
 
-// Helper to describe price in words (e.g. 5,000,000 -> ۵ میلیون تومان)
-function describePrice(val: number | undefined): string | null {
-  if (val === undefined || isNaN(val)) return null;
-  if (val === 0) return "۰ تومان";
-  if (val >= 1_000_000) {
-    const millions = val / 1_000_000;
-    const formatted = millions % 1 === 0 ? String(millions) : millions.toFixed(1);
-    return `${toPersianDigits(formatted)} میلیون تومان`;
-  }
-  if (val >= 1_000) {
-    const thousands = Math.round(val / 1_000);
-    return `${toPersianDigits(thousands)} هزار تومان`;
-  }
-  return `${toPersianDigits(val)} تومان`;
-}
-
 const PRICE_PRESETS = [
-  { label: "زیر ۱ میلیون", min: undefined, max: 1000000 },
-  { label: "۱ تا ۳ میلیون", min: 1000000, max: 3000000 },
-  { label: "۳ تا ۵ میلیون", min: 3000000, max: 5000000 },
-  { label: "۵ تا ۸ میلیون", min: 5000000, max: 8000000 },
-  { label: "بالای ۸ میلیون", min: 8000000, max: undefined },
+  { label: "زیر ۱ میلیون", min: undefined, max: 1_000_000 },
+  { label: "۱ تا ۳ میلیون", min: 1_000_000, max: 3_000_000 },
+  { label: "۳ تا ۵ میلیون", min: 3_000_000, max: 5_000_000 },
+  { label: "بالای ۵ میلیون", min: 5_000_000, max: undefined },
 ];
 
-const CATEGORIES = [
-  { id: "all", label: "همه محصولات", value: "" },
-  { id: "painting", label: "تابلو نقاشی", value: "تابلو نقاشی" },
-  { id: "wallArt", label: "هنر دیواری", value: "هنر دیواری" },
-  { id: "sculpture", label: "مجسمه و دکوری", value: "مجسمه و دکوری" },
-  { id: "frame", label: "قاب و فریم", value: "قاب و فریم" },
-  { id: "modernArt", label: "هنر مدرن", value: "هنر مدرن" },
-  { id: "gift", label: "هدایای هنری", value: "هدایای هنری" },
+type CategoryItem = {
+  id: string;
+  label: string;
+  shortLabel: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+const CATEGORIES: CategoryItem[] = [
+  { id: "all", label: "همه محصولات", shortLabel: "همه", value: "", icon: LayoutGrid },
+  { id: "painting", label: "تابلو نقاشی", shortLabel: "تابلو نقاشی", value: "تابلو نقاشی", icon: ImageIcon },
+  { id: "lippanArt", label: "لیپان آرت", shortLabel: "لیپان آرت", value: "لیپان آرت", icon: Palette },
+  { id: "sculpture", label: "مجسمه و دکوری", shortLabel: "مجسمه و دکوری", value: "مجسمه و دکوری", icon: Landmark },
+  { id: "frame", label: "قاب و فریم", shortLabel: "قاب و فریم", value: "قاب و فریم", icon: Frame },
+  { id: "modernArt", label: "هنر مدرن", shortLabel: "هنر مدرن", value: "هنر مدرن", icon: ModernArtIcon },
+  { id: "gift", label: "هدایای هنری", shortLabel: "هدایای هنری", value: "هدایای هنری", icon: Gift },
 ];
 
 const SORT_OPTIONS = [
@@ -84,7 +93,7 @@ const SORT_OPTIONS = [
   { id: "expensive", label: "گران‌ترین", sort_by: "price", sort_order: "desc" },
 ];
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE_OPTIONS = [12, 24, 36];
 
 interface ProductsViewProps {
   initialData?: ProductsPaginatedResponse;
@@ -100,15 +109,15 @@ export default function ProductsView({
   const { t } = useLanguage();
   const { setSearchQuery } = useSearch();
 
-  // Helper to read initial param from either server-prefetched initialSearchParams or client useSearchParams
   const getParam = (key: string): string => {
     const fromProps = initialSearchParams?.[key];
     if (typeof fromProps === "string") return fromProps.trim();
-    if (Array.isArray(fromProps) && fromProps.length > 0 && typeof fromProps[0] === "string") return fromProps[0].trim();
+    if (Array.isArray(fromProps) && fromProps.length > 0 && typeof fromProps[0] === "string") {
+      return fromProps[0].trim();
+    }
     return (searchParams.get(key) || "").trim();
   };
 
-  // Read URL query parameters
   const initialCategory = getParam("category");
   const initialSearch = getParam("search");
   const initialSortBy = getParam("sort_by") || "created_at";
@@ -118,8 +127,11 @@ export default function ProductsView({
   const initialMinPrice = parsePriceInput(getParam("minPrice"));
   const initialMaxPrice = parsePriceInput(getParam("maxPrice"));
   const initialPage = getParam("page") ? Math.max(1, Number(getParam("page"))) : 1;
+  const initialLimit = (() => {
+    const l = Number(getParam("limit"));
+    return PAGE_SIZE_OPTIONS.includes(l) ? l : 12;
+  })();
 
-  // Local state
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchTerm, setSearchTerm] = useState<string>(initialSearch);
   const [searchInputVal, setSearchInputVal] = useState<string>(initialSearch);
@@ -129,18 +141,68 @@ export default function ProductsView({
   const [isBestSeller, setIsBestSeller] = useState<boolean>(initialBestSeller);
   const [minPrice, setMinPrice] = useState<number | undefined>(initialMinPrice);
   const [maxPrice, setMaxPrice] = useState<number | undefined>(initialMaxPrice);
-  const [minPriceInput, setMinPriceInput] = useState<string>(initialMinPrice !== undefined ? formatPriceInput(initialMinPrice) : "");
-  const [maxPriceInput, setMaxPriceInput] = useState<string>(initialMaxPrice !== undefined ? formatPriceInput(initialMaxPrice) : "");
+  const [minPriceInput, setMinPriceInput] = useState<string>(
+    initialMinPrice !== undefined ? formatPriceInput(initialMinPrice) : "",
+  );
+  const [maxPriceInput, setMaxPriceInput] = useState<string>(
+    initialMaxPrice !== undefined ? formatPriceInput(initialMaxPrice) : "",
+  );
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
+  const [pageSize, setPageSize] = useState<number>(initialLimit);
 
-  // Flag to prevent internal typing / debounced state updates from being overwritten by searchParams sync effect
-  const isInternalChangeRef = React.useRef(false);
+  const [categoriesOpen, setCategoriesOpen] = useState<boolean>(true);
+  const [sortDropdownOpen, setSortDropdownOpen] = useState<boolean>(false);
+  const [pageSizeDropdownOpen, setPageSizeDropdownOpen] = useState<boolean>(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [mobileSortOpen, setMobileSortOpen] = useState<boolean>(false);
 
-  // Mobile filter drawer state
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  useScrollLock(mobileFilterOpen);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
+  const pageSizeDropdownRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const isInternalChangeRef = useRef(false);
+  const [sidebarMaxHeight, setSidebarMaxHeight] = useState<string>("calc(100vh - 8.5rem)");
 
-  // Sync state when URL search params change externally (e.g. browser back/forward or navbar link)
+  useScrollLock(mobileFilterOpen || mobileSortOpen);
+
+  // Dynamically fit desktop sidebar within visible viewport even at scroll top
+  useEffect(() => {
+    let rafId = 0;
+    const updateSidebarHeight = () => {
+      if (!sidebarRef.current || window.innerWidth < 1024) return;
+      const top = Math.max(112, sidebarRef.current.getBoundingClientRect().top);
+      const available = Math.max(260, Math.floor(window.innerHeight - top - 16));
+      setSidebarMaxHeight(`${available}px`);
+    };
+
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateSidebarHeight);
+    };
+
+    updateSidebarHeight();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(target)) {
+        setSortDropdownOpen(false);
+      }
+      if (pageSizeDropdownRef.current && !pageSizeDropdownRef.current.contains(target)) {
+        setPageSizeDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
   useEffect(() => {
     if (isInternalChangeRef.current) {
       isInternalChangeRef.current = false;
@@ -178,14 +240,12 @@ export default function ProductsView({
     if (p !== currentPage) setCurrentPage(p);
   }, [searchParams, setSearchQuery]);
 
-  // Clean up global search query when unmounting ProductsView
   useEffect(() => {
     return () => {
       setSearchQuery("");
     };
   }, [setSearchQuery]);
 
-  // Debounce in-page search: automatically request to backend when user stops typing
   useEffect(() => {
     const trimmed = searchInputVal.trim();
     if (trimmed === searchTerm) return;
@@ -204,7 +264,6 @@ export default function ProductsView({
     return () => clearTimeout(timer);
   }, [searchInputVal, searchTerm, setSearchQuery]);
 
-  // Listen to browser navigation (back/forward)
   useEffect(() => {
     const handlePopState = () => {
       const sp = new URLSearchParams(window.location.search);
@@ -237,10 +296,9 @@ export default function ProductsView({
     return () => window.removeEventListener("popstate", handlePopState);
   }, [setSearchQuery]);
 
-  // Update URL helper without triggering duplicate RSC server fetches
   const updateUrlParams = (newParams: Record<string, string | null | undefined>) => {
     const params = new URLSearchParams(
-      typeof window !== "undefined" ? window.location.search : searchParams.toString()
+      typeof window !== "undefined" ? window.location.search : searchParams.toString(),
     );
     Object.entries(newParams).forEach(([key, val]) => {
       if (val === null || val === undefined || val === "" || val === "false") {
@@ -255,11 +313,9 @@ export default function ProductsView({
     if (typeof window !== "undefined") {
       window.history.replaceState(null, "", targetUrl);
     }
-    // Also notify Next.js router so useSearchParams() stays in sync
     router.replace(targetUrl, { scroll: false });
   };
 
-  // Handlers for user interactions
   const handleCategorySelect = (categoryVal: string) => {
     isInternalChangeRef.current = true;
     setSelectedCategory(categoryVal);
@@ -275,6 +331,8 @@ export default function ProductsView({
     setSortBy(newSortBy);
     setSortOrder(newSortOrder);
     setCurrentPage(1);
+    setSortDropdownOpen(false);
+    setMobileSortOpen(false);
     updateUrlParams({
       sort_by: newSortBy,
       sort_order: newSortOrder,
@@ -310,7 +368,6 @@ export default function ProductsView({
     let min = parsePriceInput(minPriceInput);
     let max = parsePriceInput(maxPriceInput);
 
-    // Swap min and max if entered inversely
     if (min !== undefined && max !== undefined && min > max) {
       const temp = min;
       min = max;
@@ -410,11 +467,43 @@ export default function ProductsView({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Build query params for backend API
+  const handlePageSizeChange = (newSize: number) => {
+    isInternalChangeRef.current = true;
+    setPageSize(newSize);
+    setCurrentPage(1);
+    setPageSizeDropdownOpen(false);
+    updateUrlParams({
+      limit: newSize === 12 ? null : String(newSize),
+      page: "1",
+    });
+  };
+
+  // Dual range slider values
+  const sliderMinVal = Math.min(
+    Math.max(parsePriceInput(minPriceInput) ?? SLIDER_MIN, SLIDER_MIN),
+    SLIDER_MAX - SLIDER_STEP,
+  );
+  const sliderMaxVal = Math.max(
+    Math.min(parsePriceInput(maxPriceInput) ?? SLIDER_MAX, SLIDER_MAX),
+    sliderMinVal + SLIDER_STEP,
+  );
+  const minPercent = ((sliderMinVal - SLIDER_MIN) / (SLIDER_MAX - SLIDER_MIN)) * 100;
+  const maxPercent = ((sliderMaxVal - SLIDER_MIN) / (SLIDER_MAX - SLIDER_MIN)) * 100;
+
+  const handleSliderMinChange = (val: number) => {
+    const clamped = Math.min(val, sliderMaxVal - SLIDER_STEP);
+    setMinPriceInput(clamped > SLIDER_MIN ? formatPriceInput(clamped) : "");
+  };
+
+  const handleSliderMaxChange = (val: number) => {
+    const clamped = Math.max(val, sliderMinVal + SLIDER_STEP);
+    setMaxPriceInput(clamped < SLIDER_MAX ? formatPriceInput(clamped) : "");
+  };
+
   const queryParams: ProductsQueryParams = useMemo(() => {
     const params: ProductsQueryParams = {
       page: currentPage,
-      limit: PAGE_SIZE,
+      limit: pageSize,
       sort_by: sortBy,
       sort_order: sortOrder,
     };
@@ -427,6 +516,7 @@ export default function ProductsView({
     return params;
   }, [
     currentPage,
+    pageSize,
     sortBy,
     sortOrder,
     selectedCategory,
@@ -437,15 +527,25 @@ export default function ProductsView({
     maxPrice,
   ]);
 
-  // Only use initialData if current queryParams match the exact params initialData was prefetched for
   const isInitialDataValid = useMemo(() => {
     if (!initialData) return false;
+    if (pageSize !== 12) return false;
 
     const rawSearch = initialSearchParams?.search;
-    const initSearch = typeof rawSearch === "string" ? rawSearch.trim() : (Array.isArray(rawSearch) ? rawSearch[0]?.trim() || "" : initialSearch);
+    const initSearch =
+      typeof rawSearch === "string"
+        ? rawSearch.trim()
+        : Array.isArray(rawSearch)
+          ? rawSearch[0]?.trim() || ""
+          : initialSearch;
 
     const rawCategory = initialSearchParams?.category;
-    const initCategory = typeof rawCategory === "string" ? rawCategory : (Array.isArray(rawCategory) ? rawCategory[0] || "" : initialCategory);
+    const initCategory =
+      typeof rawCategory === "string"
+        ? rawCategory
+        : Array.isArray(rawCategory)
+          ? rawCategory[0] || ""
+          : initialCategory;
 
     const rawPage = initialSearchParams?.page;
     const initPage = typeof rawPage === "string" ? Math.max(1, Number(rawPage)) : initialPage;
@@ -456,16 +556,32 @@ export default function ProductsView({
     const rawSortOrder = initialSearchParams?.sort_order;
     const initSortOrder = typeof rawSortOrder === "string" ? rawSortOrder : initialSortOrder;
 
-    const initSpecial = initialSearchParams?.isSpecial !== undefined ? initialSearchParams.isSpecial === "true" : initialSpecial;
-    const initBestSeller = initialSearchParams?.isBestSeller !== undefined ? initialSearchParams.isBestSeller === "true" : initialBestSeller;
+    const initSpecial =
+      initialSearchParams?.isSpecial !== undefined
+        ? initialSearchParams.isSpecial === "true"
+        : initialSpecial;
+    const initBestSeller =
+      initialSearchParams?.isBestSeller !== undefined
+        ? initialSearchParams.isBestSeller === "true"
+        : initialBestSeller;
 
-    const initMinPrice = initialSearchParams?.minPrice !== undefined
-      ? parsePriceInput(Array.isArray(initialSearchParams.minPrice) ? initialSearchParams.minPrice[0] : initialSearchParams.minPrice)
-      : initialMinPrice;
+    const initMinPrice =
+      initialSearchParams?.minPrice !== undefined
+        ? parsePriceInput(
+            Array.isArray(initialSearchParams.minPrice)
+              ? initialSearchParams.minPrice[0]
+              : initialSearchParams.minPrice,
+          )
+        : initialMinPrice;
 
-    const initMaxPrice = initialSearchParams?.maxPrice !== undefined
-      ? parsePriceInput(Array.isArray(initialSearchParams.maxPrice) ? initialSearchParams.maxPrice[0] : initialSearchParams.maxPrice)
-      : initialMaxPrice;
+    const initMaxPrice =
+      initialSearchParams?.maxPrice !== undefined
+        ? parsePriceInput(
+            Array.isArray(initialSearchParams.maxPrice)
+              ? initialSearchParams.maxPrice[0]
+              : initialSearchParams.maxPrice,
+          )
+        : initialMaxPrice;
 
     return (
       (queryParams.search || "") === (initSearch || "") &&
@@ -480,6 +596,7 @@ export default function ProductsView({
     );
   }, [
     queryParams,
+    pageSize,
     initialData,
     initialSearchParams,
     initialCategory,
@@ -493,17 +610,22 @@ export default function ProductsView({
     initialMaxPrice,
   ]);
 
-  // Fetch products from backend
   const { data, isLoading, isError, refetch } = useProducts(
     queryParams,
-    isInitialDataValid && initialData ? { initialData } : undefined
+    isInitialDataValid && initialData ? { initialData } : undefined,
   );
 
   const products = data?.items || [];
   const totalCount = data?.total || 0;
   const totalPages = data?.total_pages || 1;
 
-  // Active filters count for mobile trigger badge
+  const currentSortLabel = useMemo(() => {
+    const found = SORT_OPTIONS.find(
+      (opt) => opt.sort_by === sortBy && opt.sort_order === sortOrder,
+    );
+    return found?.label || "جدیدترین";
+  }, [sortBy, sortOrder]);
+
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (selectedCategory) count++;
@@ -514,653 +636,407 @@ export default function ProductsView({
     return count;
   }, [selectedCategory, searchTerm, isSpecial, isBestSeller, minPrice, maxPrice]);
 
+  const visiblePages = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const start = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
+    return Array.from({ length: 5 }, (_, i) => start + i);
+  }, [totalPages, currentPage]);
+
+  const pageTitle = isSpecial
+    ? "پیشنهادات شگفت‌انگیز"
+    : searchTerm
+      ? `نتایج جستجو برای «${searchTerm}»`
+      : "گالری محصولات";
+
+  const pageSubtitle = isSpecial
+    ? "مجموعه برگزیده آثار هنری و دکوراتیو با تخفیف‌های ویژه آرتیسا"
+    : searchTerm
+      ? `نمایش آثاری که با عبارت «${searchTerm}» مطابقت دارند`
+      : "مجموعه کامل آثار هنری، تابلوهای نقاشی و دکوراسیون خاص";
+
   return (
-    <div className="min-h-screen py-4 md:py-8" dir="rtl">
-      {/* Breadcrumb */}
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="راهنمای مسیر" className="mb-6 text-xs text-muted-foreground">
-        <ol className="flex items-center gap-2">
-          <li>
-            <Link href="/" className="hover:text-primary transition-colors">
-              {t("home")}
-            </Link>
-          </li>
-          <li className="text-muted-foreground/60">•</li>
-          <li className="font-bold text-foreground">
-            {isSpecial
-              ? "پیشنهادات شگفت‌انگیز و ویژه"
-              : searchTerm
-              ? `نتایج جستجو برای: «${searchTerm}»`
-              : selectedCategory
-              ? `محصولات / ${selectedCategory}`
-              : "همه محصولات"}
-          </li>
-        </ol>
-      </nav>
+    <div
+      className="relative w-full min-h-screen bg-background overflow-x-clip pb-24 md:pb-12"
+      dir="rtl"
+    >
+      {/* ═══════════════════════════════════════════════════════════════════
+          BONE / IVORY HERO HEADER + HORIZONTAL CATEGORY STRIP (FULL-WIDTH)
+         ═══════════════════════════════════════════════════════════════════ */}
+      <header className="relative w-full bg-[#F1EDE7]/80 dark:bg-card/60 border-b border-border/80 pt-6 pb-5 sm:py-7 overflow-hidden">
+        {/* Nano Banana Watercolor Olive Leaves — Top-Left on Desktop, Top-Right on Mobile */}
+        <img
+          src="/images/botanical-corner.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none hidden lg:block absolute -top-6 -left-6 w-52 h-52 object-contain mix-blend-multiply opacity-55 dark:opacity-15 -scale-y-100 rotate-12"
+        />
+        <img
+          src="/images/botanical-corner.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none lg:hidden absolute -top-5 -right-8 w-36 h-36 object-contain mix-blend-multiply opacity-55 dark:opacity-15 -scale-x-100 -scale-y-100"
+        />
 
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-border">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-black text-foreground flex items-center gap-2.5">
-            {isSpecial ? (
-              <>
-                <div className="size-8 rounded-xl bg-[#ef394e] text-white flex items-center justify-center shadow-xs">
-                  <Tag className="size-4" />
-                </div>
-                <span>پیشنهادات شگفت‌انگیز و تخفیف‌های ویژه</span>
-              </>
-            ) : searchTerm ? (
-              <>
-                <Search className="size-7 text-primary" />
-                <span>نتایج جستجو برای «{searchTerm}»</span>
-              </>
+        {/* Inner constrained container */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* ─── Desktop Header (lg+) ─── */}
+        <div className="hidden lg:block">
+          <nav aria-label="راهنمای مسیر" className="text-xs text-muted-foreground mb-3">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
+                >
+                  <Home className="size-3.5" />
+                  <span>{t("home")}</span>
+                </Link>
+              </li>
+              <li className="opacity-50">
+                <ChevronLeft className="size-3.5" />
+              </li>
+              <li className="font-bold text-foreground">
+                {selectedCategory ? (
+                  <button
+                    type="button"
+                    onClick={() => handleCategorySelect("")}
+                    className="hover:text-primary transition-colors cursor-pointer"
+                  >
+                    محصولات
+                  </button>
+                ) : (
+                  "محصولات"
+                )}
+              </li>
+              {selectedCategory && (
+                <>
+                  <li className="opacity-50">
+                    <ChevronLeft className="size-3.5" />
+                  </li>
+                  <li className="font-bold text-primary">{selectedCategory}</li>
+                </>
+              )}
+            </ol>
+          </nav>
+
+          <div className="mb-6">
+            <h1 className="text-[28px] font-black text-heading tracking-tight">
+              {pageTitle}
+            </h1>
+            <p className="text-[13px] text-muted-foreground mt-1.5 font-medium">
+              {pageSubtitle}
+            </p>
+          </div>
+
+          {/* Horizontal Category Pills */}
+          <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              const isSelected = selectedCategory === cat.value;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategorySelect(cat.value)}
+                  className={`inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground shadow-[0_6px_18px_rgba(184,147,78,0.28)]"
+                      : "bg-card text-foreground border border-border/85 hover:border-primary/60 hover:text-primary shadow-2xs"
+                  }`}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ─── Mobile / Responsive Header (< lg) ─── */}
+        <div className="lg:hidden space-y-3.5">
+          {/* Centered Title & Subtitle */}
+          <div className="text-center px-2">
+            <h1 className="text-[22px] font-black text-heading tracking-tight">
+              {pageTitle}
+            </h1>
+            <p className="text-[11px] text-muted-foreground mt-1 font-medium leading-relaxed">
+              {pageSubtitle}
+            </p>
+          </div>
+
+          {/* Rounded Search Bar */}
+          <form onSubmit={handleSearchSubmit} className="relative">
+            {isLoading && searchInputVal.trim() ? (
+              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-primary animate-spin pointer-events-none" />
             ) : (
-              <>
-                <Package className="size-7 text-primary" />
-                <span>فروشگاه و گالری محصولات</span>
-              </>
+              <Search className="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             )}
-          </h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1 font-medium">
-            {isSpecial
-              ? "مجموعه برگزیده آثار هنری و دکوراتیو با تخفیف‌های ویژه و شگفت‌انگیز آرتیسا"
-              : searchTerm
-              ? `نمایش آثاری که با عبارت «${searchTerm}» مطابقت دارند`
-              : "مجموعه کامل آثار هنری، تابلوهای نقاشی و دکوراتیو آرتیسا"}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-muted/40 px-3.5 py-2 rounded-xl border border-border/70 self-start sm:self-auto">
-          <span>تعداد آثار:</span>
-          <span className="text-primary font-black">
-            {isLoading ? "..." : `${totalCount.toLocaleString("fa-IR")} اثر`}
-          </span>
-        </div>
-      </div>
-
-      {/* Main Container: Sidebar (Right) + Product Grid (Left) in RTL */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* ─── Desktop Filter Sidebar ─── */}
-        <aside
-          id="products-filter-sidebar"
-          aria-label="فیلترهای محصولات"
-          className="hidden lg:block w-72 shrink-0 sticky top-36 z-30 max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain bg-card border border-border rounded-3xl p-5 shadow-xs space-y-6 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/80 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40"
-        >
-          <div className="sticky -top-5 -mt-5 pt-5 pb-4 mb-2 bg-card/95 backdrop-blur-xs z-10 flex items-center justify-between border-b border-border/80">
-            <div className="flex items-center gap-2 font-black text-sm text-foreground">
-              <SlidersHorizontal className="size-4 text-primary" />
-              <span>فیلترها</span>
-            </div>
-            {activeFiltersCount > 0 && (
+            <Input
+              id="products-search-input-mobile"
+              name="search"
+              type="text"
+              placeholder="جستجو در محصولات..."
+              value={searchInputVal}
+              onChange={(e) => {
+                isInternalChangeRef.current = true;
+                setSearchInputVal(e.target.value);
+              }}
+              autoComplete="off"
+              className="pr-11 pl-10 h-11 text-xs rounded-2xl bg-card border-border/85 shadow-2xs"
+            />
+            {searchInputVal && (
               <button
-                onClick={handleResetAllFilters}
-                className="flex items-center gap-1 text-[11px] font-bold text-destructive hover:opacity-80 transition-opacity cursor-pointer"
+                type="button"
+                onClick={handleClearSearch}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                aria-label="پاک کردن جستجو"
               >
-                <RotateCcw className="size-3" />
-                <span>حذف همه</span>
+                <X className="size-3.5" />
               </button>
             )}
-          </div>
+          </form>
 
-          {/* Categories List */}
-          <div>
-            <span className="text-xs font-extrabold text-foreground mb-3 flex items-center gap-1.5">
-              <Layers className="size-4 text-primary" />
-              <span>دسته‌بندی آثار</span>
-            </span>
-            <div className="flex flex-col gap-1">
-              {CATEGORIES.map((cat) => {
-                const isSelected = selectedCategory === cat.value;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => handleCategorySelect(cat.value)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-primary text-primary-foreground font-black shadow-sm"
-                        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                    }`}
-                  >
-                    <span>{cat.label}</span>
-                    {isSelected && <Check className="size-3.5" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="h-px bg-border/70" />
-
-          {/* Quick Toggles (Special Offers & Best Sellers) */}
-          <div className="space-y-3">
-            <span className="text-xs font-extrabold text-foreground block">
-              فیلترهای ویژه
-            </span>
-
-            {/* Special Offers Toggle */}
-            <label
-              className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer select-none ${
-                isSpecial
-                  ? "border-primary/50 bg-primary/5 text-primary"
-                  : "border-border/70 hover:border-border text-foreground"
-              }`}
+          {/* Filter & Sort Bar — Directly Below Search Input */}
+          <div className="grid grid-cols-2 rounded-2xl bg-card border border-border/85 shadow-2xs overflow-hidden divide-x divide-x-reverse divide-border/75">
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="flex items-center justify-center gap-2 h-11 px-3 text-xs font-bold text-foreground active:bg-muted/60 transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <Tag className="size-4 text-amber-500" />
-                <span>پیشنهادات ویژه (تخفیف‌دار)</span>
-              </div>
-              <input
-                type="checkbox"
-                checked={isSpecial}
-                onChange={handleSpecialToggle}
-                className="size-4 accent-primary rounded cursor-pointer"
-              />
-            </label>
+              <SlidersHorizontal className="size-4 text-primary shrink-0" />
+              <span>فیلترها</span>
+              {activeFiltersCount > 0 && (
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
+                  {toPersianDigits(activeFiltersCount)}
+                </span>
+              )}
+            </button>
 
-            {/* Best Sellers Toggle */}
-            <label
-              className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer select-none ${
-                isBestSeller
-                  ? "border-primary/50 bg-primary/5 text-primary"
-                  : "border-border/70 hover:border-border text-foreground"
-              }`}
+            <button
+              type="button"
+              onClick={() => setMobileSortOpen(true)}
+              className="flex items-center justify-center gap-2 h-11 px-3 text-xs font-bold text-foreground active:bg-muted/60 transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <BestSellersIcon className="size-4 text-[#B5485D] dark:text-rose-400" />
-                <span>پرفروش‌ترین آثار</span>
-              </div>
-              <input
-                type="checkbox"
-                checked={isBestSeller}
-                onChange={handleBestSellerToggle}
-                className="size-4 accent-primary rounded cursor-pointer"
-              />
-            </label>
+              <ArrowUpDown className="size-4 text-primary shrink-0" />
+              <span className="truncate">{currentSortLabel}</span>
+            </button>
           </div>
 
-          <div className="h-px bg-border/70" />
+          {/* Horizontal Tall Category Cards */}
+          <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pt-0.5 pb-1 -mx-1 px-1">
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              const isSelected = selectedCategory === cat.value;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategorySelect(cat.value)}
+                  className={`flex flex-col items-center justify-center gap-2 min-w-[76px] min-h-[80px] px-2.5 py-2.5 rounded-[18px] text-[11px] font-bold transition-all duration-200 cursor-pointer shrink-0 ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground shadow-[0_6px_16px_rgba(184,147,78,0.28)]"
+                      : "bg-card text-foreground border border-border/80 hover:border-primary/60"
+                  }`}
+                >
+                  <Icon className="size-5 shrink-0" />
+                  <span className="leading-tight text-center whitespace-nowrap">
+                    {cat.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        </div>
+      </header>
 
-          {/* Price Range Filter */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-extrabold text-foreground">
-                محدوده قیمت (تومان)
-              </span>
-              {(minPrice !== undefined || maxPrice !== undefined) && (
+      {/* ═══════════════════════════════════════════════════════════════════
+          MAIN GALLERY BODY: SIDEBAR (RIGHT) + GRID (LEFT)
+         ═══════════════════════════════════════════════════════════════════ */}
+      <div className="relative w-full">
+        {/* Subtle Nano Banana Watercolor Leaf at Bottom-Right Corner on Desktop */}
+        <img
+          src="/images/botanical-corner.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none hidden lg:block absolute -bottom-6 -right-4 w-52 h-52 object-contain mix-blend-multiply opacity-50 dark:opacity-15 -scale-x-100"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-7 flex flex-col lg:flex-row gap-6 items-start">
+          {/* ─── Desktop Filter Sidebar (Right in RTL) ─── */}
+          <aside
+            ref={sidebarRef}
+            id="products-filter-sidebar"
+            aria-label="فیلترهای محصولات"
+            style={{ maxHeight: sidebarMaxHeight }}
+            className="hidden lg:block w-[264px] shrink-0 sticky top-28 z-20 overflow-y-auto overscroll-contain bg-card border border-border/80 rounded-[24px] p-4 shadow-[0_4px_20px_rgba(42,35,28,0.04)] space-y-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border/80 hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/40"
+          >
+            {/* Sidebar Header */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-border/70">
+              <div className="flex items-center gap-2 font-black text-[15px] text-heading">
+                <SlidersHorizontal className="size-4 text-primary" />
+                <span>فیلترها</span>
+              </div>
+              {activeFiltersCount > 0 && (
                 <button
                   type="button"
-                  onClick={handleClearPriceFilter}
-                  className="text-[10px] text-destructive hover:underline font-bold cursor-pointer"
+                  onClick={handleResetAllFilters}
+                  className="flex items-center gap-1 text-[11px] font-bold text-destructive hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                  حذف فیلتر قیمت
+                  <RotateCcw className="size-3" />
+                  <span>حذف همه</span>
                 </button>
               )}
             </div>
 
-            {/* Quick Price Presets */}
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {PRICE_PRESETS.map((p) => {
-                const isActive = minPrice === p.min && maxPrice === p.max;
-                return (
-                  <button
-                    key={p.label}
-                    type="button"
-                    onClick={() => handlePresetClick(p.min, p.max)}
-                    className={`text-[10px] font-medium px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
-                        : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border-border/70"
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleApplyPriceFilter} className="space-y-2.5">
-              <div>
-                <label className="text-[10px] text-muted-foreground mb-1 block font-medium">
-                  از (حداقل):
-                </label>
-                <div className="relative">
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="مثلاً ۱،۰۰۰،۰۰۰"
-                    value={minPriceInput}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const num = parsePriceInput(val);
-                      setMinPriceInput(num !== undefined ? formatPriceInput(num) : "");
-                    }}
-                    className="h-9 text-xs rounded-xl pl-12"
-                  />
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground pointer-events-none">
-                    تومان
-                  </span>
-                </div>
-                {parsePriceInput(minPriceInput) !== undefined && (
-                  <span className="text-[10px] text-primary/80 block mt-1 font-medium">
-                    {describePrice(parsePriceInput(minPriceInput))}
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <label className="text-[10px] text-muted-foreground mb-1 block font-medium">
-                  تا (حداکثر):
-                </label>
-                <div className="relative">
-                  <Input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="مثلاً ۵،۰۰۰،۰۰۰"
-                    value={maxPriceInput}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      const num = parsePriceInput(val);
-                      setMaxPriceInput(num !== undefined ? formatPriceInput(num) : "");
-                    }}
-                    className="h-9 text-xs rounded-xl pl-12"
-                  />
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground pointer-events-none">
-                    تومان
-                  </span>
-                </div>
-                {parsePriceInput(maxPriceInput) !== undefined && (
-                  <span className="text-[10px] text-primary/80 block mt-1 font-medium">
-                    {describePrice(parsePriceInput(maxPriceInput))}
-                  </span>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                size="sm"
-                className="w-full h-8 text-xs font-bold rounded-xl mt-2 cursor-pointer"
-              >
-                اعمال محدوده قیمت
-              </Button>
-            </form>
-          </div>
-        </aside>
-
-        {/* ─── Main Content Area: Search, Sort Bar, Filter Chips, Grid, Pagination ─── */}
-        <main className="flex-1 min-w-0 w-full">
-          {/* Top Bar: In-page Search + Sort Tabs + Mobile Filter Trigger */}
-          <div className="flex flex-col gap-4 mb-6">
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-              {/* In-page Search Box with Debounce */}
-              <form
-                onSubmit={handleSearchSubmit}
-                className="relative flex-1 max-w-md"
-              >
-                {isLoading && searchInputVal.trim() ? (
-                  <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-primary animate-spin pointer-events-none" />
-                ) : (
-                  <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-                )}
-                <Input
-                  id="products-search-input"
-                  name="search"
-                  type="text"
-                  placeholder="جستجو در بین آثار..."
-                  value={searchInputVal}
-                  onChange={(e) => {
-                    isInternalChangeRef.current = true;
-                    setSearchInputVal(e.target.value);
-                  }}
-                  autoComplete="off"
-                  className="pr-10 pl-9 h-11 text-xs rounded-2xl bg-card border-border/80 shadow-xs"
-                />
-                {searchInputVal && (
-                  <button
-                    type="button"
-                    onClick={handleClearSearch}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                    aria-label="پاک کردن جستجو"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </form>
-
-              {/* Mobile Filter Button */}
+            {/* Collapsible Categories */}
+            <div>
               <button
                 type="button"
-                onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden flex items-center justify-center gap-2 h-11 px-4 rounded-2xl border border-border bg-card text-xs font-bold text-foreground shadow-xs hover:border-primary transition-colors cursor-pointer"
+                onClick={() => setCategoriesOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between text-xs font-extrabold text-heading mb-3 cursor-pointer"
               >
-                <SlidersHorizontal className="size-4 text-primary" />
-                <span>فیلترها</span>
-                {activeFiltersCount > 0 && (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                    {activeFiltersCount}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            {/* Sort Bar Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-muted/40 rounded-2xl border border-border/60 text-xs font-semibold">
-              <span className="px-3 py-1 text-muted-foreground font-bold text-[11px] hidden sm:inline">
-                مرتب‌سازی بر اساس:
-              </span>
-              {SORT_OPTIONS.map((opt) => {
-                const isActive = sortBy === opt.sort_by && sortOrder === opt.sort_order;
-                return (
-                  <button
-                    key={opt.id}
-                    onClick={() => handleSortChange(opt.sort_by, opt.sort_order)}
-                    className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                        : "text-foreground/80 hover:bg-background hover:text-foreground"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Active Filter Chips (Tags) */}
-          {activeFiltersCount > 0 && (
-            <div className="flex flex-wrap items-center gap-2 mb-6 animate-in fade-in duration-200">
-              <span className="text-xs text-muted-foreground font-bold">فیلترهای فعال:</span>
-
-              {selectedCategory && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                  <span>دسته: {selectedCategory}</span>
-                  <button
-                    onClick={() => handleCategorySelect("")}
-                    className="hover:text-destructive cursor-pointer p-0.5"
-                    aria-label="حذف فیلتر دسته"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              )}
-
-              {searchTerm && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                  <span>جستجو: «{searchTerm}»</span>
-                  <button
-                    onClick={handleClearSearch}
-                    className="hover:text-destructive cursor-pointer p-0.5"
-                    aria-label="حذف فیلتر جستجو"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              )}
-
-              {isSpecial && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                  <SpecialOfferBadgeIcon className="size-3.5" />
-                  <span>تخفیف‌دار</span>
-                  <button
-                    onClick={handleSpecialToggle}
-                    className="hover:text-destructive cursor-pointer p-0.5"
-                    aria-label="حذف فیلتر تخفیف‌دار"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              )}
-
-              {isBestSeller && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                  <BestSellersIcon className="size-3.5" />
-                  <span>پرفروش‌ترین</span>
-                  <button
-                    onClick={handleBestSellerToggle}
-                    className="hover:text-destructive cursor-pointer p-0.5"
-                    aria-label="حذف فیلتر پرفروش"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              )}
-
-              {(minPrice !== undefined || maxPrice !== undefined) && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-muted text-foreground border border-border">
-                  <span>
-                    قیمت:{" "}
-                    {minPrice !== undefined ? `${minPrice.toLocaleString("fa-IR")} تومان` : "۰"}{" "}
-                    تا{" "}
-                    {maxPrice !== undefined ? `${maxPrice.toLocaleString("fa-IR")} تومان` : "نامحدود"}
-                  </span>
-                  <button
-                    onClick={handleClearPriceFilter}
-                    className="hover:text-destructive cursor-pointer p-0.5"
-                    aria-label="حذف فیلتر قیمت"
-                  >
-                    <X className="size-3" />
-                  </button>
-                </span>
-              )}
-
-              <button
-                onClick={handleResetAllFilters}
-                className="text-xs font-bold text-destructive hover:underline cursor-pointer mr-2"
-              >
-                پاکسازی همه
-              </button>
-            </div>
-          )}
-
-          {/* Products Grid */}
-          {isLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <div
-                  key={i}
-                  className="h-96 rounded-2xl bg-muted/40 animate-pulse border border-border/60"
+                <span>دسته‌بندی‌ها</span>
+                <ChevronDown
+                  className={`size-4 text-muted-foreground transition-transform duration-200 ${
+                    categoriesOpen ? "rotate-180" : ""
+                  }`}
                 />
-              ))}
-            </div>
-          ) : isError ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-3xl p-8 bg-card">
-              <p className="text-sm font-bold text-destructive mb-3">
-                خطا در دریافت لیست محصولات از سرور.
-              </p>
-              <Button
-                onClick={() => refetch()}
-                size="sm"
-                variant="outline"
-                className="rounded-xl cursor-pointer"
-              >
-                تلاش مجدد
-              </Button>
-            </div>
-          ) : products.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-                {products.map((product) => (
-                  <ProductBox key={product.id} product={product} />
-                ))}
-              </div>
+              </button>
 
-              {/* Pagination Controls */}
-              {totalPages > 1 && (
-                <nav
-                  aria-label="صفحه‌بندی محصولات"
-                  className="flex items-center justify-center gap-2 mt-12 pt-6 border-t border-border"
-                >
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage <= 1}
-                    className="rounded-xl h-9 px-3 gap-1 cursor-pointer"
-                  >
-                    <ChevronRight className="size-4" />
-                    <span>قبلی</span>
-                  </Button>
-
-                  <div className="flex items-center gap-1 text-xs font-bold">
-                    {[...Array(totalPages)].map((_, i) => {
-                      const pageNum = i + 1;
-                      const isCurrent = pageNum === currentPage;
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => handlePageChange(pageNum)}
-                          className={`size-9 rounded-xl transition-all cursor-pointer flex items-center justify-center ${
-                            isCurrent
-                              ? "bg-primary text-primary-foreground font-black shadow-xs"
-                              : "hover:bg-muted text-foreground"
-                          }`}
-                          aria-current={isCurrent ? "page" : undefined}
-                        >
-                          {pageNum.toLocaleString("fa-IR")}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage >= totalPages}
-                    className="rounded-xl h-9 px-3 gap-1 cursor-pointer"
-                  >
-                    <span>بعدی</span>
-                    <ChevronLeft className="size-4" />
-                  </Button>
-                </nav>
+              {categoriesOpen && (
+                <div className="flex flex-col gap-1">
+                  {CATEGORIES.map((cat) => {
+                    const Icon = cat.icon;
+                    const isSelected = selectedCategory === cat.value;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => handleCategorySelect(cat.value)}
+                        className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-primary text-primary-foreground font-bold shadow-[0_4px_12px_rgba(184,147,78,0.26)]"
+                            : "text-foreground/85 hover:bg-muted/70"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="size-4 shrink-0" />
+                          <span>{cat.label}</span>
+                        </span>
+                        {isSelected && <Check className="size-3.5 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </>
-          ) : (
-            /* Empty State */
-            <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-border rounded-3xl p-8 bg-card">
-              <Package className="size-16 text-muted-foreground/50 mb-4 stroke-1" />
-              <h3 className="text-base font-extrabold text-foreground mb-1">
-                محصولی با این مشخصات یافت نشد
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-sm mb-6">
-                می‌توانید فیلترها یا عبارت جستجوی خود را تغییر دهید تا نتایج بیشتری مشاهده نمایید.
-              </p>
-              {activeFiltersCount > 0 && (
-                <Button
-                  onClick={handleResetAllFilters}
-                  variant="default"
-                  size="sm"
-                  className="rounded-xl gap-2 font-bold cursor-pointer"
-                >
-                  <RotateCcw className="size-4" />
-                  <span>حذف همه فیلترها</span>
-                </Button>
-              )}
-            </div>
-          )}
-        </main>
-      </div>
-
-      {/* ─── Mobile Slide-Up Bottom Sheet Filter ─── */}
-      <div
-        className={`fixed inset-0 z-[60] lg:hidden transition-all duration-300 ${
-          mobileFilterOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
-        }`}
-      >
-        {/* Backdrop */}
-        <div
-          className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-300 ease-out ${
-            mobileFilterOpen ? "opacity-100" : "opacity-0"
-          }`}
-          onClick={() => setMobileFilterOpen(false)}
-          aria-hidden="true"
-        />
-
-        {/* Bottom Sheet Modal Panel */}
-        <div
-          className={`fixed inset-x-0 bottom-0 max-h-[85vh] bg-background border-t border-border/80 rounded-t-[2rem] shadow-2xl flex flex-col z-10 overflow-hidden transition-transform duration-300 ease-out ${
-            mobileFilterOpen ? "translate-y-0" : "translate-y-full"
-          }`}
-          dir="rtl"
-        >
-          {/* Drag Handle Indicator */}
-          <div
-            className="pt-3 pb-1 flex justify-center cursor-pointer"
-            onClick={() => setMobileFilterOpen(false)}
-          >
-            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30 hover:bg-muted-foreground/50 transition-colors" />
-          </div>
-
-          {/* Sheet Header */}
-          <div className="flex items-center justify-between px-6 py-3 border-b border-border/70 shrink-0">
-            <div className="flex items-center gap-2 font-black text-sm text-foreground">
-              <SlidersHorizontal className="size-4 text-primary" />
-              <span>فیلتر آثار</span>
-              {activeFiltersCount > 0 && (
-                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setMobileFilterOpen(false)}
-              className="p-1.5 rounded-xl hover:bg-muted text-foreground transition-colors cursor-pointer"
-              aria-label="بستن پنجره فیلترها"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-
-          {/* Scrollable Filters Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 [scrollbar-width:thin]">
-            {/* Categories */}
-            <div>
-              <span className="text-xs font-extrabold text-foreground mb-3 flex items-center gap-1.5">
-                <Layers className="size-4 text-primary" />
-                <span>دسته‌بندی آثار</span>
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                {CATEGORIES.map((cat) => {
-                  const isSelected = selectedCategory === cat.value;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => handleCategorySelect(cat.value)}
-                      className={`flex items-center justify-between p-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                        isSelected
-                          ? "bg-primary/10 border-primary text-primary font-black shadow-xs"
-                          : "border-border/70 bg-card text-foreground hover:border-primary/50"
-                      }`}
-                    >
-                      <span className="truncate">{cat.label}</span>
-                      {isSelected && <Check className="size-3.5 shrink-0 text-primary" />}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             <div className="h-px bg-border/70" />
 
-            {/* Quick Toggles */}
-            <div className="space-y-3">
-              <span className="text-xs font-extrabold text-foreground block">
-                فیلترهای ویژه
-              </span>
+            {/* Price Range Filter with Dual-Thumb Gold Slider */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-extrabold text-heading">
+                  محدوده قیمت (تومان)
+                </span>
+                {(minPrice !== undefined || maxPrice !== undefined) && (
+                  <button
+                    type="button"
+                    onClick={handleClearPriceFilter}
+                    className="text-[10px] text-destructive hover:underline font-bold cursor-pointer"
+                  >
+                    حذف
+                  </button>
+                )}
+              </div>
 
+              <div className="relative h-6 flex items-center mb-3.5" dir="ltr">
+                <div className="w-full h-1.5 rounded-full bg-muted relative overflow-hidden">
+                  <div
+                    className="absolute top-0 bottom-0 bg-primary rounded-full"
+                    style={{
+                      left: `${minPercent}%`,
+                      right: `${100 - maxPercent}%`,
+                    }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  aria-label="حداقل قیمت"
+                  min={SLIDER_MIN}
+                  max={SLIDER_MAX}
+                  step={SLIDER_STEP}
+                  value={sliderMinVal}
+                  onChange={(e) => handleSliderMinChange(Number(e.target.value))}
+                  className="artisa-range-thumb absolute inset-0 w-full appearance-none bg-transparent pointer-events-none"
+                />
+                <input
+                  type="range"
+                  aria-label="حداکثر قیمت"
+                  min={SLIDER_MIN}
+                  max={SLIDER_MAX}
+                  step={SLIDER_STEP}
+                  value={sliderMaxVal}
+                  onChange={(e) => handleSliderMaxChange(Number(e.target.value))}
+                  className="artisa-range-thumb absolute inset-0 w-full appearance-none bg-transparent pointer-events-none"
+                />
+              </div>
+
+              <form onSubmit={handleApplyPriceFilter} className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="۵۰۰,۰۰۰"
+                    aria-label="حداقل قیمت به تومان"
+                    value={minPriceInput}
+                    onChange={(e) => {
+                      const num = parsePriceInput(e.target.value);
+                      setMinPriceInput(num !== undefined ? formatPriceInput(num) : "");
+                    }}
+                    className="h-9 text-xs text-center rounded-xl bg-background/70 border-border/80 px-2"
+                  />
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="۵,۰۰۰,۰۰۰"
+                    aria-label="حداکثر قیمت به تومان"
+                    value={maxPriceInput}
+                    onChange={(e) => {
+                      const num = parsePriceInput(e.target.value);
+                      setMaxPriceInput(num !== undefined ? formatPriceInput(num) : "");
+                    }}
+                    className="h-9 text-xs text-center rounded-xl bg-background/70 border-border/80 px-2"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full h-10 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-[0_4px_12px_rgba(184,147,78,0.22)] transition-all active:scale-[0.98] cursor-pointer"
+                >
+                  اعمال فیلتر
+                </button>
+              </form>
+            </div>
+
+            <div className="h-px bg-border/70" />
+
+            {/* Subtle Quick Toggles */}
+            <div className="space-y-2">
               <label
-                className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
+                className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer select-none ${
                   isSpecial
-                    ? "border-primary/50 bg-primary/5 text-primary font-bold"
-                    : "border-border/70 bg-card text-foreground"
+                    ? "border-primary/50 bg-primary/10 text-primary"
+                    : "border-border/70 hover:border-border text-foreground/85"
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs">
-                  <Tag className="size-4 text-amber-500" />
-                  <span>فقط پیشنهادات ویژه (تخفیف‌دار)</span>
-                </div>
+                <span className="flex items-center gap-2 text-xs font-semibold">
+                  <Tag className="size-3.5 text-primary" />
+                  <span>فقط تخفیف‌دار</span>
+                </span>
                 <input
                   type="checkbox"
                   checked={isSpecial}
@@ -1170,16 +1046,16 @@ export default function ProductsView({
               </label>
 
               <label
-                className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
+                className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer select-none ${
                   isBestSeller
-                    ? "border-primary/50 bg-primary/5 text-primary font-bold"
-                    : "border-border/70 bg-card text-foreground"
+                    ? "border-primary/50 bg-primary/10 text-primary"
+                    : "border-border/70 hover:border-border text-foreground/85"
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs">
-                  <BestSellersIcon className="size-4 text-[#B5485D] dark:text-rose-400" />
-                  <span>فقط پرفروش‌ترین آثار</span>
-                </div>
+                <span className="flex items-center gap-2 text-xs font-semibold">
+                  <BestSellersIcon className="size-3.5 text-[#B5485D] dark:text-rose-400" />
+                  <span>پرفروش‌ترین آثار</span>
+                </span>
                 <input
                   type="checkbox"
                   checked={isBestSeller}
@@ -1188,13 +1064,387 @@ export default function ProductsView({
                 />
               </label>
             </div>
+          </aside>
+
+          {/* ─── Main Products Column (Left in RTL) ─── */}
+          <div className="flex-1 min-w-0 w-full">
+            {/* Desktop Clean Toolbar: Sort Dropdown */}
+            <div className="hidden lg:flex items-center justify-between gap-4 mb-5">
+              {/* Sort By Dropdown */}
+              <div className="flex items-center gap-2.5" ref={sortDropdownRef}>
+                <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">
+                  مرتب‌سازی بر اساس:
+                </span>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setSortDropdownOpen((prev) => !prev)}
+                    className="inline-flex items-center justify-between gap-3 h-10 min-w-[144px] px-4 rounded-full bg-card border border-border/85 text-xs font-bold text-foreground shadow-2xs hover:border-primary/60 transition-colors cursor-pointer"
+                  >
+                    <span>{currentSortLabel}</span>
+                    <ChevronDown
+                      className={`size-3.5 text-muted-foreground transition-transform duration-200 ${
+                        sortDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {sortDropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-44 rounded-2xl border border-border/85 bg-popover p-1.5 shadow-lg z-30">
+                      {SORT_OPTIONS.map((opt) => {
+                        const isActive =
+                          sortBy === opt.sort_by && sortOrder === opt.sort_order;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleSortChange(opt.sort_by, opt.sort_order)}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                              isActive
+                                ? "bg-primary/15 text-primary font-bold"
+                                : "text-foreground/85 hover:bg-muted/70"
+                            }`}
+                          >
+                            <span>{opt.label}</span>
+                            {isActive && <Check className="size-3.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Active Filter Chips */}
+            {activeFiltersCount > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="text-[11px] text-muted-foreground font-bold">
+                  فیلترهای فعال:
+                </span>
+
+                {selectedCategory && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-primary/15 text-primary border border-primary/25">
+                    <span>{selectedCategory}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleCategorySelect("")}
+                      className="hover:text-destructive cursor-pointer p-0.5"
+                      aria-label="حذف فیلتر دسته"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                {searchTerm && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-primary/15 text-primary border border-primary/25">
+                    <span>«{searchTerm}»</span>
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      className="hover:text-destructive cursor-pointer p-0.5"
+                      aria-label="حذف فیلتر جستجو"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                {isSpecial && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
+                    <SpecialOfferBadgeIcon className="size-3.5" />
+                    <span>تخفیف‌دار</span>
+                    <button
+                      type="button"
+                      onClick={handleSpecialToggle}
+                      className="hover:text-destructive cursor-pointer p-0.5"
+                      aria-label="حذف فیلتر تخفیف‌دار"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                {isBestSeller && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                    <BestSellersIcon className="size-3.5" />
+                    <span>پرفروش‌ترین</span>
+                    <button
+                      type="button"
+                      onClick={handleBestSellerToggle}
+                      className="hover:text-destructive cursor-pointer p-0.5"
+                      aria-label="حذف فیلتر پرفروش"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                {(minPrice !== undefined || maxPrice !== undefined) && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-card text-foreground border border-border">
+                    <span>
+                      قیمت:{" "}
+                      {minPrice !== undefined ? minPrice.toLocaleString("fa-IR") : "۰"}{" "}
+                      تا{" "}
+                      {maxPrice !== undefined
+                        ? `${maxPrice.toLocaleString("fa-IR")} تومان`
+                        : "نامحدود"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClearPriceFilter}
+                      className="hover:text-destructive cursor-pointer p-0.5"
+                      aria-label="حذف فیلتر قیمت"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="text-[11px] font-bold text-destructive hover:underline cursor-pointer mr-1"
+                >
+                  پاکسازی همه
+                </button>
+              </div>
+            )}
+
+            {/* Products Grid / List */}
+            {isLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                {[...Array(8)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-36 sm:h-80 rounded-[22px] bg-muted/50 animate-pulse border border-border/60"
+                  />
+                ))}
+              </div>
+            ) : isError ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-3xl p-8 bg-card">
+                <p className="text-sm font-bold text-destructive mb-3">
+                  خطا در دریافت لیست محصولات از سرور.
+                </p>
+                <Button
+                  onClick={() => refetch()}
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full px-5 cursor-pointer"
+                >
+                  تلاش مجدد
+                </Button>
+              </div>
+            ) : products.length > 0 ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                  {products.map((product) => (
+                    <GalleryProductCard
+                      key={product.id}
+                      product={product}
+                    />
+                  ))}
+                </div>
+
+                {/* Bottom Footer Bar: Per-Page Selector + Circular Pagination */}
+                <div className="mt-8 pt-5 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="relative" ref={pageSizeDropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setPageSizeDropdownOpen((prev) => !prev)}
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                      <span>
+                        نمایش {toPersianDigits(pageSize)} کالا در هر صفحه
+                      </span>
+                      <ChevronDown
+                        className={`size-3.5 transition-transform duration-200 ${
+                          pageSizeDropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {pageSizeDropdownOpen && (
+                      <div className="absolute right-0 bottom-full mb-2 w-40 rounded-2xl border border-border/85 bg-popover p-1.5 shadow-lg z-30">
+                        {PAGE_SIZE_OPTIONS.map((size) => (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => handlePageSizeChange(size)}
+                            className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                              pageSize === size
+                                ? "bg-primary/15 text-primary font-bold"
+                                : "text-foreground/85 hover:bg-muted/70"
+                            }`}
+                          >
+                            <span>{toPersianDigits(size)} کالا</span>
+                            {pageSize === size && <Check className="size-3.5" />}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <nav
+                      aria-label="صفحه‌بندی محصولات"
+                      className="flex items-center gap-1.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage <= 1}
+                        aria-label="صفحه قبلی"
+                        className="flex size-9 items-center justify-center rounded-full border border-border/85 bg-card text-foreground/80 hover:border-primary hover:text-primary disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="size-4" />
+                      </button>
+
+                      {visiblePages.map((pageNum) => {
+                        const isCurrent = pageNum === currentPage;
+                        return (
+                          <button
+                            key={pageNum}
+                            type="button"
+                            onClick={() => handlePageChange(pageNum)}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={`flex size-9 items-center justify-center rounded-full text-xs font-bold transition-all cursor-pointer ${
+                              isCurrent
+                                ? "bg-primary text-primary-foreground shadow-[0_3px_10px_rgba(184,147,78,0.28)]"
+                                : "bg-card border border-border/80 text-foreground/80 hover:border-primary hover:text-primary"
+                            }`}
+                          >
+                            {pageNum.toLocaleString("fa-IR")}
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage >= totalPages}
+                        aria-label="صفحه بعدی"
+                        className="flex size-9 items-center justify-center rounded-full border border-border/85 bg-card text-foreground/80 hover:border-primary hover:text-primary disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="size-4" />
+                      </button>
+                    </nav>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-3xl p-8 bg-card">
+                <Package className="size-14 text-primary/40 mb-4 stroke-1" />
+                <h3 className="text-base font-extrabold text-heading mb-1">
+                  محصولی با این مشخصات یافت نشد
+                </h3>
+                <p className="text-xs text-muted-foreground max-w-sm mb-6">
+                  می‌توانید فیلترها یا عبارت جستجوی خود را تغییر دهید تا نتایج بیشتری مشاهده نمایید.
+                </p>
+                {activeFiltersCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetAllFilters}
+                    className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  >
+                    <RotateCcw className="size-3.5" />
+                    <span>حذف همه فیلترها</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          MOBILE SLIDE-UP FILTER SHEET
+         ═══════════════════════════════════════════════════════════════════ */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden transition-all duration-300 ${
+          mobileFilterOpen
+            ? "pointer-events-auto visible"
+            : "pointer-events-none invisible"
+        }`}
+      >
+        <div
+          className={`fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity duration-300 ${
+            mobileFilterOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setMobileFilterOpen(false)}
+          aria-hidden="true"
+        />
+
+        <div
+          className={`fixed inset-x-0 bottom-0 max-h-[85vh] bg-background border-t border-border/80 rounded-t-[2rem] shadow-2xl flex flex-col z-10 overflow-hidden transition-transform duration-300 ease-out ${
+            mobileFilterOpen ? "translate-y-0" : "translate-y-full"
+          }`}
+          dir="rtl"
+        >
+          <div
+            className="pt-3 pb-1 flex justify-center cursor-pointer"
+            onClick={() => setMobileFilterOpen(false)}
+          >
+            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30" />
+          </div>
+
+          <div className="flex items-center justify-between px-6 py-3 border-b border-border/70 shrink-0">
+            <div className="flex items-center gap-2 font-black text-sm text-heading">
+              <SlidersHorizontal className="size-4 text-primary" />
+              <span>فیلتر آثار</span>
+              {activeFiltersCount > 0 && (
+                <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-black text-primary-foreground">
+                  {toPersianDigits(activeFiltersCount)}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(false)}
+              className="p-1.5 rounded-full hover:bg-muted text-foreground transition-colors cursor-pointer"
+              aria-label="بستن پنجره فیلترها"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 [scrollbar-width:thin]">
+            <div>
+              <span className="text-xs font-extrabold text-heading mb-3 block">
+                دسته‌بندی آثار
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {CATEGORIES.map((cat) => {
+                  const Icon = cat.icon;
+                  const isSelected = selectedCategory === cat.value;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => handleCategorySelect(cat.value)}
+                      className={`flex items-center justify-between p-2.5 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                        isSelected
+                          ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
+                          : "border-border/80 bg-card text-foreground"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <Icon className="size-4 shrink-0" />
+                        <span className="truncate">{cat.label}</span>
+                      </span>
+                      {isSelected && <Check className="size-3.5 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="h-px bg-border/70" />
 
-            {/* Price Filter */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-extrabold text-foreground">
+                <span className="text-xs font-extrabold text-heading">
                   محدوده قیمت (تومان)
                 </span>
                 {(minPrice !== undefined || maxPrice !== undefined) && (
@@ -1208,7 +1458,38 @@ export default function ProductsView({
                 )}
               </div>
 
-              {/* Quick Price Presets in Mobile Drawer */}
+              <div className="relative h-6 flex items-center mb-3" dir="ltr">
+                <div className="w-full h-1.5 rounded-full bg-muted relative overflow-hidden">
+                  <div
+                    className="absolute top-0 bottom-0 bg-primary rounded-full"
+                    style={{
+                      left: `${minPercent}%`,
+                      right: `${100 - maxPercent}%`,
+                    }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  aria-label="حداقل قیمت"
+                  min={SLIDER_MIN}
+                  max={SLIDER_MAX}
+                  step={SLIDER_STEP}
+                  value={sliderMinVal}
+                  onChange={(e) => handleSliderMinChange(Number(e.target.value))}
+                  className="artisa-range-thumb absolute inset-0 w-full appearance-none bg-transparent pointer-events-none"
+                />
+                <input
+                  type="range"
+                  aria-label="حداکثر قیمت"
+                  min={SLIDER_MIN}
+                  max={SLIDER_MAX}
+                  step={SLIDER_STEP}
+                  value={sliderMaxVal}
+                  onChange={(e) => handleSliderMaxChange(Number(e.target.value))}
+                  className="artisa-range-thumb absolute inset-0 w-full appearance-none bg-transparent pointer-events-none"
+                />
+              </div>
+
               <div className="flex flex-wrap gap-1.5 mb-3">
                 {PRICE_PRESETS.map((p) => {
                   const isActive = minPrice === p.min && maxPrice === p.max;
@@ -1217,10 +1498,10 @@ export default function ProductsView({
                       key={p.label}
                       type="button"
                       onClick={() => handlePresetClick(p.min, p.max)}
-                      className={`text-[10px] font-medium px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
+                      className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
                         isActive
-                          ? "bg-primary text-primary-foreground border-primary font-bold shadow-xs"
-                          : "bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground border-border/70"
+                          ? "bg-primary text-primary-foreground border-primary font-bold"
+                          : "bg-card text-muted-foreground border-border/80"
                       }`}
                     >
                       {p.label}
@@ -1229,96 +1510,174 @@ export default function ProductsView({
                 })}
               </div>
 
-              <form onSubmit={handleApplyPriceFilter} className="space-y-2.5">
+              <form onSubmit={handleApplyPriceFilter} className="space-y-3">
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block font-medium">
-                      از (حداقل):
-                    </label>
-                    <div className="relative">
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="مثلاً ۱،۰۰۰،۰۰۰"
-                        value={minPriceInput}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          const num = parsePriceInput(val);
-                          setMinPriceInput(num !== undefined ? formatPriceInput(num) : "");
-                        }}
-                        className="h-9 text-xs rounded-xl pl-9"
-                      />
-                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-muted-foreground pointer-events-none">
-                        تومان
-                      </span>
-                    </div>
-                    {parsePriceInput(minPriceInput) !== undefined && (
-                      <span className="text-[9px] text-primary/80 block mt-1 font-medium">
-                        {describePrice(parsePriceInput(minPriceInput))}
-                      </span>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-[10px] text-muted-foreground mb-1 block font-medium">
-                      تا (حداکثر):
-                    </label>
-                    <div className="relative">
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="مثلاً ۵،۰۰۰،۰۰۰"
-                        value={maxPriceInput}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          const num = parsePriceInput(val);
-                          setMaxPriceInput(num !== undefined ? formatPriceInput(num) : "");
-                        }}
-                        className="h-9 text-xs rounded-xl pl-9"
-                      />
-                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9px] text-muted-foreground pointer-events-none">
-                        تومان
-                      </span>
-                    </div>
-                    {parsePriceInput(maxPriceInput) !== undefined && (
-                      <span className="text-[9px] text-primary/80 block mt-1 font-medium">
-                        {describePrice(parsePriceInput(maxPriceInput))}
-                      </span>
-                    )}
-                  </div>
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="از (۵۰۰,۰۰۰)"
+                    value={minPriceInput}
+                    onChange={(e) => {
+                      const num = parsePriceInput(e.target.value);
+                      setMinPriceInput(num !== undefined ? formatPriceInput(num) : "");
+                    }}
+                    className="h-9 text-xs text-center rounded-xl bg-card border-border/80"
+                  />
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="تا (۵,۰۰۰,۰۰۰)"
+                    value={maxPriceInput}
+                    onChange={(e) => {
+                      const num = parsePriceInput(e.target.value);
+                      setMaxPriceInput(num !== undefined ? formatPriceInput(num) : "");
+                    }}
+                    className="h-9 text-xs text-center rounded-xl bg-card border-border/80"
+                  />
                 </div>
-                <Button
-                  type="submit"
-                  size="sm"
-                  className="w-full h-8 text-xs font-bold rounded-xl mt-1 cursor-pointer"
-                >
-                  اعمال محدوده قیمت
-                </Button>
               </form>
+            </div>
+
+            <div className="h-px bg-border/70" />
+
+            <div className="space-y-2.5">
+              <span className="text-xs font-extrabold text-heading block">
+                فیلترهای ویژه
+              </span>
+
+              <label
+                className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
+                  isSpecial
+                    ? "border-primary/50 bg-primary/10 text-primary font-bold"
+                    : "border-border/80 bg-card text-foreground"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-xs">
+                  <Tag className="size-4 text-primary" />
+                  <span>فقط پیشنهادات ویژه (تخفیف‌دار)</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={isSpecial}
+                  onChange={handleSpecialToggle}
+                  className="size-4 accent-primary rounded cursor-pointer"
+                />
+              </label>
+
+              <label
+                className={`flex items-center justify-between p-3 rounded-2xl border transition-all cursor-pointer ${
+                  isBestSeller
+                    ? "border-primary/50 bg-primary/10 text-primary font-bold"
+                    : "border-border/80 bg-card text-foreground"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-xs">
+                  <BestSellersIcon className="size-4 text-[#B5485D] dark:text-rose-400" />
+                  <span>فقط پرفروش‌ترین آثار</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={isBestSeller}
+                  onChange={handleBestSellerToggle}
+                  className="size-4 accent-primary rounded cursor-pointer"
+                />
+              </label>
             </div>
           </div>
 
-          {/* Sticky Bottom Actions */}
-          <div className="p-4 px-6 border-t border-border/80 bg-background/95 backdrop-blur-xs shrink-0 flex items-center gap-2.5">
-            <Button
+          <div className="p-4 px-6 border-t border-border/80 bg-background/95 shrink-0 flex items-center gap-2.5">
+            <button
               type="button"
-              onClick={() => setMobileFilterOpen(false)}
-              className="flex-1 h-10 rounded-xl text-xs font-bold cursor-pointer shadow-sm"
+              onClick={() => {
+                handleApplyPriceFilter();
+                setMobileFilterOpen(false);
+              }}
+              className="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold shadow-xs cursor-pointer"
             >
-              مشاهده {totalCount > 0 ? `${totalCount.toLocaleString("fa-IR")} اثر` : "نتایج"}
-            </Button>
+              اعمال فیلتر ({totalCount > 0 ? `${totalCount.toLocaleString("fa-IR")} اثر` : "نتایج"})
+            </button>
             {activeFiltersCount > 0 && (
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => {
                   handleResetAllFilters();
                   setMobileFilterOpen(false);
                 }}
-                className="h-10 rounded-xl text-xs font-bold text-destructive hover:bg-destructive/10 border-destructive/30 cursor-pointer"
+                className="h-11 px-4 rounded-xl border border-destructive/30 text-destructive text-xs font-bold hover:bg-destructive/10 cursor-pointer"
               >
                 حذف همه
-              </Button>
+              </button>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          MOBILE SLIDE-UP SORT SHEET
+         ═══════════════════════════════════════════════════════════════════ */}
+      <div
+        className={`fixed inset-0 z-[60] lg:hidden transition-all duration-300 ${
+          mobileSortOpen
+            ? "pointer-events-auto visible"
+            : "pointer-events-none invisible"
+        }`}
+      >
+        <div
+          className={`fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity duration-300 ${
+            mobileSortOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setMobileSortOpen(false)}
+          aria-hidden="true"
+        />
+
+        <div
+          className={`fixed inset-x-0 bottom-0 bg-background border-t border-border/80 rounded-t-[2rem] shadow-2xl flex flex-col z-10 overflow-hidden transition-transform duration-300 ease-out pb-[calc(1rem+env(safe-area-inset-bottom))] ${
+            mobileSortOpen ? "translate-y-0" : "translate-y-full"
+          }`}
+          dir="rtl"
+        >
+          <div
+            className="pt-3 pb-1 flex justify-center cursor-pointer"
+            onClick={() => setMobileSortOpen(false)}
+          >
+            <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30" />
+          </div>
+
+          <div className="flex items-center justify-between px-6 py-3 border-b border-border/70">
+            <div className="flex items-center gap-2 font-black text-sm text-heading">
+              <ArrowUpDown className="size-4 text-primary" />
+              <span>مرتب‌سازی بر اساس</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileSortOpen(false)}
+              className="p-1.5 rounded-full hover:bg-muted text-foreground transition-colors cursor-pointer"
+              aria-label="بستن"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+
+          <div className="p-4 px-6 space-y-2">
+            {SORT_OPTIONS.map((opt) => {
+              const isActive =
+                sortBy === opt.sort_by && sortOrder === opt.sort_order;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSortChange(opt.sort_by, opt.sort_order)}
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                      : "bg-card text-foreground border-border/80 hover:border-primary/50"
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {isActive && <Check className="size-4" />}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

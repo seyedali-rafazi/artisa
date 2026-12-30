@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import Link from "next/link";
 import { useLanguage } from "@/core/providers/LanguageProvider";
 import ProductBox from "@/features/products/components/ProductBox";
 import { useProducts, ProductsPaginatedResponse } from "@/features/products/hooks/useProducts";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BestSellersIcon } from "@/shared/components/ui/ArtisaIcons";
+import HomeGallerySection from "@/features/home/components/HomeGallerySection";
 
 // Swiper imports matching NewProductsSection & SpecialOffers
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -53,11 +53,11 @@ export default function BestSellersSection({
   // If loading without initial data
   if (isLoading && !initialProducts) {
     return (
-      <section className="w-full" aria-label="پرفروش‌ترین آثار آرتیسا">
-        <div className="flex flex-col items-center sm:items-start gap-1 mb-8">
-          <div className="h-6 w-48 bg-muted rounded-lg animate-pulse" />
-          <div className="h-3 w-72 bg-muted/60 rounded-md animate-pulse mt-1" />
-          <div className="h-1 w-12 bg-primary/40 rounded-full mt-2" />
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" aria-label="پرفروش‌ترین آثار آرتیسا">
+        <div className="flex flex-col items-start gap-1.5 mb-8">
+          <div className="h-6 w-28 bg-muted rounded-full animate-pulse" />
+          <div className="h-8 w-56 bg-muted rounded-lg animate-pulse mt-1" />
+          <div className="h-3 w-72 bg-muted/60 rounded-md animate-pulse mt-2" />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {[1, 2, 3, 4, 5].map((i) => (
@@ -77,37 +77,16 @@ export default function BestSellersSection({
   }
 
   return (
-    <section className="w-full" aria-labelledby="best-sellers-heading">
-      {/* ─── Section Header ─── */}
-      <div className="flex flex-col items-center text-center gap-2 sm:flex-row sm:items-end sm:justify-between sm:text-start sm:gap-4 mb-6">
-        {/* Title, Badge & Subtitle */}
-        <div className="flex flex-col items-center sm:items-start gap-1.5">
-          <div className="flex items-center justify-center sm:justify-start gap-2.5">
-            <div className="hidden sm:flex size-10 rounded-2xl bg-gradient-to-br from-[#B5485D]/15 via-[#B5485D]/10 to-[#B5485D]/5 dark:from-rose-500/20 dark:to-rose-500/5 items-center justify-center text-[#B5485D] dark:text-rose-400 border border-[#B5485D]/25 dark:border-rose-500/25 shadow-xs shrink-0">
-              <BestSellersIcon className="size-5 text-[#B5485D] dark:text-rose-400" />
-            </div>
-            <h2
-              id="best-sellers-heading"
-              className="text-xl md:text-2xl font-black text-heading"
-            >
-              {t("bestSellersTitle") || "پرفروش‌ترین آثار آرتیسا"}
-            </h2>
-          </div>
-          <div className="h-1 w-12 bg-primary rounded-full sm:hidden" />
-        </div>
-
-        {/* Header Action: View All Link */}
-        <div className="flex items-center gap-3 shrink-0">
-          <Link
-            href="/products?isBestSeller=true"
-            className="text-xs md:text-sm font-bold text-primary hover:text-primary-hover flex items-center gap-1 whitespace-nowrap transition-colors px-2.5 py-1.5 rounded-lg hover:bg-primary/5"
-          >
-            <span>{t("viewAll") || "مشاهده همه"}</span>
-            <ChevronLeft className="size-4 shrink-0" />
-          </Link>
-        </div>
-      </div>
-
+    <HomeGallerySection
+      headingId="best-sellers-heading"
+      badgeLabel="محبوب‌ترین‌ها"
+      badgeIcon={<BestSellersIcon className="size-4 text-primary" />}
+      title={t("bestSellersTitle") || "پرفروش‌ترین آثار آرتیسا"}
+      subtitle="آثار برگزیده و پرطرفدار در انتخاب مشتریان آرتیسا"
+      viewAllHref="/products?isBestSeller=true"
+      viewAllLabel={t("viewAll") || "مشاهده همه"}
+      variant="atelier"
+    >
       {/* ─── Swiper Carousel Area (Product Cards + Floating Navigation Arrows + Dots) ─── */}
       <div className="relative w-full z-10">
         {/* Floating Right Navigation Button (RTL: Previous / Back to start) */}
@@ -212,6 +191,6 @@ export default function BestSellersSection({
 
 
       </div>
-    </section>
+    </HomeGallerySection>
   );
 }

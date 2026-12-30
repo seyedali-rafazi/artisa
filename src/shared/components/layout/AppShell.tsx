@@ -16,13 +16,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { showLogin } = useAuthContext()
   const isAdminRoute = pathname?.startsWith('/admin')
-  const isHomeRoute = pathname === '/'
+  const isAuthRoute = pathname === '/login' || pathname === '/register'
+  const isFullBleedRoute =
+    pathname === '/' ||
+    pathname === '/products' ||
+    pathname === '/faq' ||
+    pathname === '/blog'
 
-  if (isAdminRoute) {
+  if (isAdminRoute || isAuthRoute) {
     return (
       <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
         {children}
-        {showLogin && <LoginDialog />}
+        {!isAuthRoute && showLogin && <LoginDialog />}
       </div>
     )
   }
@@ -33,7 +38,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <main
         className={
-          isHomeRoute
+          isFullBleedRoute
             ? "flex-1 w-full relative overflow-x-clip"
             : "flex-1 w-full max-w-7xl mx-auto px-4 py-8 relative"
         }

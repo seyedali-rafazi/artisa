@@ -122,14 +122,20 @@ function ProductBoxComponent({
       </div>
 
       {/* Product Info */}
-      <div className="flex flex-col flex-1 p-4">
-        {/* Category */}
-        <span className="text-[10px] font-bold text-muted-foreground uppercase mb-1 line-clamp-1 min-h-[15px]">
-          {product.category || "\u00A0"}
-        </span>
+      <div className="flex flex-col flex-1 p-3 sm:p-3.5">
+        {/* Category + Compact Rating */}
+        <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[18px]">
+          <span className="text-[10px] font-bold text-muted-foreground truncate">
+            {product.category || "\u00A0"}
+          </span>
+          <span className="inline-flex items-center gap-0.5 shrink-0 text-[10px] font-extrabold text-muted-foreground">
+            <Star className="size-3 fill-amber-400 text-amber-400" />
+            <span>{(product.rating ?? 5).toLocaleString("fa-IR")}</span>
+          </span>
+        </div>
 
-        {/* Title (Fixed height, vertically centered, up to 2 lines with ellipsis) */}
-        <div className="h-10 md:h-11 flex flex-col justify-center mb-2">
+        {/* Title (Compact, up to 2 lines with ellipsis) */}
+        <div className="min-h-[36px] md:min-h-[40px] flex items-start mb-1.5">
           <h3
             className="text-xs md:text-sm font-extrabold text-foreground line-clamp-2 hover:text-primary transition-colors leading-5 text-start break-words"
             title={product.name}
@@ -138,23 +144,8 @@ function ProductBoxComponent({
           </h3>
         </div>
 
-        {/* Rating and Stars */}
-        <div className="flex items-center gap-1 mb-3">
-          <div className="flex text-amber-400">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`size-3.5 ${i < Math.floor(product.rating ?? 5) ? "fill-amber-400" : "text-border"}`}
-              />
-            ))}
-          </div>
-          <span className="text-[10px] font-extrabold text-muted-foreground">
-            ({(product.rating ?? 5).toLocaleString("fa-IR")})
-          </span>
-        </div>
-
         {/* Price Row (Fixed consistent min-height with justify-end so prices and buttons always align) */}
-        <div className="mt-auto flex flex-col justify-end min-h-[38px] md:min-h-[42px] gap-0.5 mb-4">
+        <div className="mt-auto flex flex-col justify-end min-h-[30px] md:min-h-[34px] gap-0.5 mb-2.5">
           {outOfStock ? (
             <span className="text-xs md:text-sm font-black text-muted-foreground leading-tight">
               ناموجود
@@ -180,7 +171,7 @@ function ProductBoxComponent({
           variant={outOfStock ? "secondary" : isInCart ? "outline" : "default"}
           size="sm"
           className={cn(
-            "w-full gap-1.5 rounded-xl font-bold transition-transform duration-150",
+            "w-full h-8 md:h-9 gap-1.5 rounded-xl font-bold transition-transform duration-150",
             outOfStock
               ? "cursor-not-allowed opacity-70"
               : "cursor-pointer hover:scale-[1.02] active:scale-95"

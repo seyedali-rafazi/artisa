@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import HomeView, { HomeInitialData } from "@/features/home/components/HomeView";
 
 export const metadata: Metadata = {
-  title: "آرتیسا | گالری آنلاین تابلو نقاشی و هنر دیواری اورجینال",
+  title: "آرتیسا | گالری آنلاین تابلو نقاشی و لیپان آرت اورجینال",
   description:
-    "خرید آنلاین تابلو نقاشی اورجینال، هنر دیواری مدرن، مجسمه و اکسسوری‌های هنری از هنرمندان معاصر ایرانی با گواهی اصالت و ارسال مطمئن به سراسر کشور.",
+    "خرید آنلاین تابلو نقاشی اورجینال، لیپان آرت مدرن، مجسمه و اکسسوری‌های هنری از هنرمندان معاصر ایرانی با گواهی اصالت و ارسال مطمئن به سراسر کشور.",
   alternates: {
     canonical: "/",
   },
@@ -88,7 +88,7 @@ export default async function RootPage({ searchParams }: RootPageProps) {
     <>
       {/* Semantic H1 for Google Search & Accessibility */}
       <h1 className="sr-only">
-        گالری آنلاین آثار هنری، تابلو نقاشی اورجینال و هنر دیواری آرتیسا
+        گالری آنلاین آثار هنری، تابلو نقاشی اورجینال و لیپان آرت آرتیسا
       </h1>
       <HomeView initialData={initialData} />
     </>
