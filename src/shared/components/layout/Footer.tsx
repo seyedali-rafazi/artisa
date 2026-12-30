@@ -64,6 +64,7 @@ const quickLinks = [
   { href: "/", label: "صفحه اصلی" },
   { href: "/products", label: "آثار هنری" },
   { href: "/blog", label: "مجله هنر" },
+  { href: "/faq", label: "سوالات متداول" },
   { href: "/about-us", label: "درباره ما" },
   { href: "/contact-us", label: "تماس با ما" },
 ]
