@@ -1,122 +1,175 @@
 @import "tailwindcss";
 
+/* Local IRANSans WOFF2 font family for Hero Banner */
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-UltraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-Bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: url("/fonts/IRANSans-Black.woff2") format("woff2");
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-banner {
+  font-family: "IRANSans", var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
+}
+
 :root {
   /* Warm luxury gallery background (#F6F1EA) */
-  --background: #F7F5F2;
-  
+  --background: #f7f5f2;
+
   /* High-legibility Charcoal text (#2A2A2A) */
-  --foreground: #2A2A2A;
-  --heading: #1A1A1A;
-  
+  --foreground: #2a2a2a;
+  --heading: #1a1a1a;
+
   /* Product cards & card containers (#FFFDFB) -> Warm pure white for clean elevation & depth */
-  --card: #FFFDFB;
-  --card-foreground: #2A2A2A;
-  
+  --card: #fffdfb;
+  --card-foreground: #2a2a2a;
+
   /* Popover / Modals / Dropdowns */
-  --popover: #FFFDFB;
-  --popover-foreground: #2A2A2A;
-  
+  --popover: #fffdfb;
+  --popover-foreground: #2a2a2a;
+
   /* Matte Champagne Gold accents & buttons (#B8934E) */
-  --primary: #B8934E;
-  --primary-hover: #A37E3A;
-  --primary-dark: #8F6A28;
+  --primary: #b8934e;
+  --primary-hover: #a37e3a;
+  --primary-dark: #8f6a28;
   --primary-foreground: #ffffff;
-  
+
   /* Warm Cream Secondary Accent (#E8DCCB) */
-  --secondary: #E8DCCB;
-  --secondary-foreground: #1A1A1A;
-  
+  --secondary: #e8dccb;
+  --secondary-foreground: #1a1a1a;
+
   /* Muted backgrounds & secondary text */
-  --muted: #EFE6DA;
-  --muted-foreground: #6C6358;
-  
+  --muted: #efe6da;
+  --muted-foreground: #6c6358;
+
   /* Accent & Destructive */
-  --accent: #B8934E;
+  --accent: #b8934e;
   --accent-foreground: #ffffff;
-  
+
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  
+
   /* Borders, lines, and inputs */
-  --border: #E3D7C7;
-  --border-light: #EFE6DA;
-  --input: #E3D7C7;
-  --ring: #B8934E;
-  
+  --border: #e3d7c7;
+  --border-light: #efe6da;
+  --input: #e3d7c7;
+  --ring: #b8934e;
+
   --radius: 0.75rem;
 }
 
 .dark {
   --background: #181716;
-  --foreground: #F6F1EA;
-  --heading: #FFFFFF;
-  
-  --card: #22201D;
-  --card-foreground: #F6F1EA;
-  
+  --foreground: #f6f1ea;
+  --heading: #ffffff;
+
+  --card: #22201d;
+  --card-foreground: #f6f1ea;
+
   --popover: #181716;
-  --popover-foreground: #F6F1EA;
-  
-  --primary: #C8A45A;
-  --primary-hover: #B8934E;
-  --primary-dark: #A37E3A;
+  --popover-foreground: #f6f1ea;
+
+  --primary: #c8a45a;
+  --primary-hover: #b8934e;
+  --primary-dark: #a37e3a;
   --primary-foreground: #181716;
-  
-  --secondary: #2C2824;
-  --secondary-foreground: #F6F1EA;
-  
+
+  --secondary: #2c2824;
+  --secondary-foreground: #f6f1ea;
+
   --muted: #262320;
-  --muted-foreground: #B0A597;
-  
-  --accent: #C8A45A;
+  --muted-foreground: #b0a597;
+
+  --accent: #c8a45a;
   --accent-foreground: #181716;
-  
+
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  
-  --border: #38332D;
-  --border-light: #2C2824;
-  --input: #38332D;
-  --ring: #C8A45A;
+
+  --border: #38332d;
+  --border-light: #2c2824;
+  --input: #38332d;
+  --ring: #c8a45a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-heading: var(--heading);
-  
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  
+
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-dark: var(--primary-dark);
   --color-primary-foreground: var(--primary-foreground);
-  
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  
+
   --color-border: var(--border);
   --color-border-light: var(--border-light);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-  
+
   --font-sans: var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
   --font-mono: var(--font-vazirmatn), Tahoma, monospace;
 }
@@ -144,7 +197,12 @@
     font-feature-settings: "ss01" 1;
     font-variant-numeric: tabular-nums;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: var(--heading);
     font-family: var(--font-vazirmatn), Tahoma, system-ui, sans-serif;
   }
@@ -216,5 +274,3 @@
 .best-sellers-swiper {
   touch-action: pan-y;
 }
-
-

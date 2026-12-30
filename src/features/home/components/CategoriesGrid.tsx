@@ -50,19 +50,19 @@ export default function CategoriesGrid() {
         <div className="h-1 w-12 bg-primary rounded-full mx-auto sm:mx-0" />
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+      <div className="flex overflow-x-auto gap-3 pt-2 -mt-2 pb-2 -mx-4 px-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:pt-0 md:mt-0 md:pb-0 md:mx-0 md:px-0">
         {CATEGORIES.map((cat, idx) => {
           const IconComponent = cat.icon
           return (
             <Link
               key={idx}
               href={`/products?category=${encodeURIComponent(cat.filter)}`}
-              className="flex flex-col items-center justify-center p-6 rounded-2xl cursor-pointer border border-border hover:border-primary shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group bg-card"
+              className="shrink-0 w-[104px] sm:w-[118px] md:w-auto snap-start flex flex-col items-center justify-center p-3.5 md:p-6 rounded-2xl cursor-pointer border border-border hover:border-primary shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group bg-card"
             >
-              <div className="p-4 rounded-xl mb-3 transition-transform duration-300 group-hover:scale-110 bg-secondary text-primary shadow-sm">
-                <IconComponent className="size-6" />
+              <div className="p-3 md:p-4 rounded-xl mb-2 md:mb-3 transition-transform duration-300 group-hover:scale-110 bg-secondary text-primary shadow-sm">
+                <IconComponent className="size-5 md:size-6" />
               </div>
-              <span className="text-xs font-extrabold text-foreground text-center line-clamp-1 group-hover:text-primary transition-colors">
+              <span className="text-[11px] md:text-xs font-extrabold text-foreground text-center whitespace-nowrap group-hover:text-primary transition-colors">
                 {cat.name}
               </span>
             </Link>

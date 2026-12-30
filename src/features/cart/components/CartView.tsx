@@ -88,12 +88,14 @@ export default function CartView() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <h1 className="text-xl md:text-2xl font-black text-foreground mb-8">{t("cartTitle")}</h1>
+    <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+      <h1 className="text-lg sm:text-xl md:text-2xl font-black text-foreground mb-6 sm:mb-8">
+        {t("cartTitle")}
+      </h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         {/* Items List Column */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
+        <div className="lg:col-span-2 flex flex-col gap-3 sm:gap-4">
           {cart.map((item) => {
             const { liveStock, isOutOfStock, exceedsStock } = getItemStockState(item)
             const canIncrease =
@@ -103,92 +105,97 @@ export default function CartView() {
             return (
               <div
                 key={item.id}
-                className={`flex items-center gap-4 p-4 border rounded-2xl bg-background hover:shadow-sm transition-all ${
+                className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3.5 sm:p-4 border rounded-2xl bg-background hover:shadow-sm transition-all ${
                   isOutOfStock || exceedsStock
                     ? "border-destructive/40 bg-destructive/5"
                     : "border-border/40"
                 }`}
               >
-                {/* Product thumb */}
-                <div className="relative size-20 rounded-xl overflow-hidden bg-muted shrink-0">
-                  <ProductImage
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    sizes="80px"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                {/* Product Thumb + Info */}
+                <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                  <div className="relative size-16 sm:size-20 rounded-xl overflow-hidden bg-muted shrink-0">
+                    <ProductImage
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes="(max-width: 640px) 64px, 80px"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
 
-                {/* Title and price */}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-foreground truncate mb-1">
-                    {item.name}
-                  </h3>
-                  {isOutOfStock ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-destructive">
-                      <AlertCircle className="size-3.5" />
-                      <span>این محصول ناموجود شده است</span>
-                    </span>
-                  ) : (
-                    <>
-                      <span className="text-xs font-black text-primary">
-                        {formatPrice(item.price)}
+                  {/* Title and price */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs sm:text-sm font-extrabold text-foreground line-clamp-2 sm:truncate leading-5 mb-1">
+                      {item.name}
+                    </h3>
+                    {isOutOfStock ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-destructive">
+                        <AlertCircle className="size-3.5 shrink-0" />
+                        <span>این محصول ناموجود شده است</span>
                       </span>
-                      {exceedsStock && typeof liveStock === "number" && (
-                        <p className="text-[11px] font-bold text-destructive mt-1">
-                          موجودی فعلی: {liveStock.toLocaleString("fa-IR")} عدد
-                        </p>
-                      )}
-                    </>
-                  )}
+                    ) : (
+                      <>
+                        <span className="text-xs sm:text-sm font-black text-primary">
+                          {formatPrice(item.price)}
+                        </span>
+                        {exceedsStock && typeof liveStock === "number" && (
+                          <p className="text-[11px] font-bold text-destructive mt-1">
+                            موجودی فعلی: {liveStock.toLocaleString("fa-IR")} عدد
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                {/* Quantity Counter */}
-                <div className="flex items-center border border-border/60 rounded-xl bg-muted/20 shrink-0">
+                {/* Controls: Quantity Counter + Delete Button */}
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2.5 sm:pt-0 border-t border-border/30 sm:border-t-0 shrink-0">
+                  {/* Quantity Counter */}
+                  <div className="flex items-center border border-border/60 rounded-xl bg-muted/20 shrink-0">
+                    <button
+                      onClick={() => updateCartQty(item.id, item.quantity - 1)}
+                      className="p-2 sm:p-1.5 hover:text-primary transition-colors cursor-pointer"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="size-3.5" />
+                    </button>
+                    <span className="px-3 sm:px-2.5 text-xs font-black text-foreground">
+                      {item.quantity.toLocaleString("fa-IR")}
+                    </span>
+                    <button
+                      onClick={() => {
+                        if (!canIncrease) {
+                          showToast(
+                            isOutOfStock
+                              ? `محصول «${item.name}» ناموجود است`
+                              : `حداکثر موجودی فعلی ${liveStock?.toLocaleString("fa-IR")} عدد است`,
+                            "error"
+                          )
+                          return
+                        }
+                        updateCartQty(item.id, item.quantity + 1)
+                      }}
+                      disabled={!canIncrease}
+                      className={`p-2 sm:p-1.5 transition-colors ${
+                        canIncrease
+                          ? "hover:text-primary cursor-pointer"
+                          : "opacity-40 cursor-not-allowed"
+                      }`}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Delete Button */}
                   <button
-                    onClick={() => updateCartQty(item.id, item.quantity - 1)}
-                    className="p-1.5 hover:text-primary transition-colors cursor-pointer"
-                    aria-label="Decrease quantity"
+                    onClick={() => removeFromCart(item.id)}
+                    className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/5 shrink-0 cursor-pointer transition-colors"
+                    aria-label="Delete item"
                   >
-                    <Minus className="size-3.5" />
-                  </button>
-                  <span className="px-2.5 text-xs font-black text-foreground">
-                    {item.quantity.toLocaleString("fa-IR")}
-                  </span>
-                  <button
-                    onClick={() => {
-                      if (!canIncrease) {
-                        showToast(
-                          isOutOfStock
-                            ? `محصول «${item.name}» ناموجود است`
-                            : `حداکثر موجودی فعلی ${liveStock?.toLocaleString("fa-IR")} عدد است`,
-                          "error"
-                        )
-                        return
-                      }
-                      updateCartQty(item.id, item.quantity + 1)
-                    }}
-                    disabled={!canIncrease}
-                    className={`p-1.5 transition-colors ${
-                      canIncrease
-                        ? "hover:text-primary cursor-pointer"
-                        : "opacity-40 cursor-not-allowed"
-                    }`}
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="size-3.5" />
+                    <Trash2 className="size-4" />
                   </button>
                 </div>
-
-                {/* Delete Button */}
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="p-2 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer transition-colors"
-                  aria-label="Delete item"
-                >
-                  <Trash2 className="size-4" />
-                </button>
               </div>
             )
           })}
@@ -196,24 +203,24 @@ export default function CartView() {
 
         {/* Pricing Summary Column */}
         <div className="flex flex-col">
-          <div className="border border-border/40 bg-muted/10 rounded-2xl p-6 flex flex-col gap-6">
+          <div className="border border-border/40 bg-muted/10 rounded-2xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-6 lg:sticky lg:top-24">
             <h3 className="text-sm font-black text-foreground border-b border-border/60 pb-3">
               خلاصه فاکتور خرید
             </h3>
 
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground font-semibold">
               <span>جمع اقلام:</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground font-semibold">
               <span>هزینه ارسال:</span>
               <span className="text-emerald-500 font-bold">بر عهده خریدار</span>
             </div>
 
             <hr className="border-border/60" />
 
-            <div className="flex items-center justify-between text-sm font-black text-foreground">
+            <div className="flex items-center justify-between gap-2 text-sm font-black text-foreground">
               <span>{t("totalPrice")}</span>
               <span className="text-primary">{formatPrice(subtotal)}</span>
             </div>
@@ -232,7 +239,7 @@ export default function CartView() {
             <Button
               onClick={handleCheckoutClick}
               disabled={hasStockIssue || isStockLoading}
-              className={`w-full py-3 rounded-xl font-extrabold transition-transform ${
+              className={`w-full h-auto py-3 rounded-xl text-xs sm:text-sm font-extrabold whitespace-normal text-center transition-transform ${
                 hasStockIssue || isStockLoading
                   ? "cursor-not-allowed opacity-60"
                   : "cursor-pointer hover:scale-[1.02]"

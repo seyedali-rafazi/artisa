@@ -277,7 +277,7 @@ export default function HeaderSearchBar({
         <div
           ref={triggerRef}
           onClick={onOpen}
-          className="w-full flex items-center justify-between pr-10 pl-3 py-2 rounded-2xl border border-border/80 bg-muted/30 hover:bg-muted/60 hover:border-primary/50 transition-all text-xs text-muted-foreground select-none cursor-pointer group"
+          className="w-full flex items-center justify-between pr-10 pl-3 py-1.5 rounded-2xl border border-border/80 bg-muted/30 hover:bg-muted/60 hover:border-primary/50 transition-all text-xs text-muted-foreground select-none cursor-pointer group"
         >
           <span className="truncate">
             {searchQuery ? `جستجو: «${searchQuery}»` : t("searchPlaceholder")}

@@ -43,20 +43,28 @@ export default function HomeView({ initialData }: HomeViewProps = {}) {
   }, [setSearchQuery]);
 
   return (
-    <div className="flex flex-col gap-12">
-      <HeroSlider initialBanners={initialData?.banners} />
-      <CategoriesGrid />
-      <SpecialOffers
-        initialOffers={initialData?.activeOffers}
-      />
+    <div className="flex flex-col">
+      <section className="w-full max-w-[1400px] mx-auto px-2 sm:px-4 md:px-6 pt-2.5 md:pt-3">
+        <HeroSlider initialBanners={initialData?.banners} />
+      </section>
 
-      {/* New Products of Artisa Section (Swiper with Scrollbar) */}
-      <NewProductsSection initialProducts={initialData?.newProducts} />
+      <div
+        id="home-content"
+        className="w-full max-w-7xl mx-auto px-4 pb-10 flex flex-col gap-12"
+      >
+        <CategoriesGrid />
+        <SpecialOffers
+          initialOffers={initialData?.activeOffers}
+        />
 
-      {/* Best Sellers of Artisa Section (Swiper Carousel) */}
-      <BestSellersSection initialProducts={initialData?.bestSellers} />
+        {/* New Products of Artisa Section (Swiper with Scrollbar) */}
+        <NewProductsSection initialProducts={initialData?.newProducts} />
 
-      <BlogSection initialArticles={initialData?.blogArticles} />
+        {/* Best Sellers of Artisa Section (Swiper Carousel) */}
+        <BestSellersSection initialProducts={initialData?.bestSellers} />
+
+        <BlogSection initialArticles={initialData?.blogArticles} />
+      </div>
     </div>
   );
 }

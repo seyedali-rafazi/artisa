@@ -1,10 +1,14 @@
-import React from "react"
+"use client"
+
+import React, { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import {
-  Phone,
+  ArrowUp,
+  ChevronLeft,
   Mail,
-  Clock,
+  Phone,
+  ShieldCheck,
 } from "lucide-react"
 import NewsletterForm from "@/features/newsletter/components/NewsletterForm"
 
@@ -14,7 +18,7 @@ function InstagramIcon({ className = "size-4" }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -28,11 +32,7 @@ function InstagramIcon({ className = "size-4" }: { className?: string }) {
 
 function TelegramIcon({ className = "size-4" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className={className}
-    >
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
       <path d="m20.665 3.717-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.313 4.693c.46 0 .663-.211.921-.46l2.211-2.15 4.6 3.398c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z" />
     </svg>
   )
@@ -40,11 +40,7 @@ function TelegramIcon({ className = "size-4" }: { className?: string }) {
 
 function BaleIcon({ className = "size-4" }: { className?: string }) {
   return (
-    <svg
-      viewBox="-100 -100 1200 1200"
-      className={className}
-      fill="currentColor"
-    >
+    <svg viewBox="-100 -100 1200 1200" className={className} fill="currentColor">
       <g transform="translate(-12, -12.14)">
         <path
           fillRule="evenodd"
@@ -56,149 +52,253 @@ function BaleIcon({ className = "size-4" }: { className?: string }) {
   )
 }
 
-export default function Footer() {
+function PaletteBadgeIcon({ className = "size-6" }: { className?: string }) {
   return (
-    <footer className="w-full bg-muted/30 border-t border-border mt-16">
-      {/* Newsletter bar */}
-      <div className="max-w-7xl mx-auto px-4 py-8 border-b border-border/80 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex flex-col gap-1 text-center md:text-start">
-          <h3 className="text-base font-extrabold text-foreground">عضویت در خبرنامه آرتیسا</h3>
-          <p className="text-xs text-muted-foreground">از جدیدترین آثار و رویدادهای هنری باخبر شوید</p>
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.2-.64-1.67a.528.528 0 0 1-.13-.33c0-.28.22-.5.5-.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9zM6.5 13a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" />
+    </svg>
+  )
+}
+
+const quickLinks = [
+  { href: "/", label: "صفحه اصلی" },
+  { href: "/products", label: "آثار هنری" },
+  { href: "/blog", label: "مجله هنر" },
+  { href: "/about-us", label: "درباره ما" },
+  { href: "/contact-us", label: "تماس با ما" },
+]
+
+export default function Footer() {
+  const [enamadLiveLoaded, setEnamadLiveLoaded] = useState(false)
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
+
+  return (
+    <footer className="relative w-full mt-20 overflow-hidden pb-20 md:pb-0 text-[#2D241C] dark:text-foreground">
+      {/* Main Painterly Footer Body with Top Organic Wave Mask */}
+      <div className="relative w-full bg-gradient-to-l from-[#F2E6D6] via-[#F5E8D8] to-[#F1E4D3] dark:from-[#1F1C19] dark:via-[#231F1B] dark:to-[#1E1B18]">
+        {/* Top Organic Wave Mask (clips painting & background cleanly along the curve) */}
+        <div className="relative z-20 w-full pointer-events-none select-none">
+          {/* Top page-bg strip holding the centered hairline + palette circle */}
+          <div className="w-full bg-[#F7F5F2] dark:bg-background pt-6 pb-1">
+            <div className="relative z-30 max-w-2xl mx-auto px-6 flex items-center justify-center">
+              <div className="flex-1 h-px bg-gradient-to-l from-[#D4C3AE] to-transparent dark:from-border" />
+              <div className="mx-3 flex size-12 items-center justify-center rounded-full bg-[#FAF6F0] dark:bg-card border border-white/90 dark:border-border shadow-[0_6px_20px_rgba(92,70,42,0.12)] text-[#B48E45]">
+                <PaletteBadgeIcon className="size-6" />
+              </div>
+              <div className="flex-1 h-px bg-gradient-to-r from-[#D4C3AE] to-transparent dark:from-border" />
+            </div>
+          </div>
+
+          {/* Inverted top wave mask: fills ABOVE the curve with page background */}
+          <div className="relative -mt-6 w-full overflow-hidden leading-none">
+            <svg
+              viewBox="0 0 1440 86"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="w-full h-12 sm:h-16 md:h-20 block"
+            >
+              <path
+                d="M0 0H1440V12C1255 18 1050 56 760 72C460 88 190 78 0 32V0Z"
+                className="fill-[#F7F5F2] dark:fill-background"
+              />
+              <path
+                d="M0 32C190 78 460 88 760 72C1050 56 1255 18 1440 12"
+                stroke="rgba(255,255,255,0.75)"
+                strokeWidth="2"
+                className="dark:stroke-white/10"
+              />
+            </svg>
+          </div>
         </div>
 
-        <NewsletterForm />
+        {/* Decorative Framed Painting on Left (Desktop) — sits cleanly beneath top & bottom waves */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none select-none absolute left-0 bottom-0 top-12 w-[30%] xl:w-[31%] max-w-[490px] z-0"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/footer-painting.png"
+            alt=""
+            className="w-full h-full object-cover object-left-bottom dark:opacity-75"
+          />
+        </div>
+
+        {/* Decorative Blurred Foliage on Bottom-Right (Desktop) */}
+        <div
+          aria-hidden="true"
+          className="hidden xl:block pointer-events-none select-none absolute right-0 bottom-0 w-24 h-40 z-0 opacity-90 dark:opacity-45"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/footer-leaf-right.png"
+            alt=""
+            className="w-full h-full object-contain object-right-bottom"
+          />
+        </div>
+
+        {/* Content Columns (RTL: Brand Right -> Quick Links Mid -> Newsletter Card Left-Center) */}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 lg:pt-8 lg:pb-20 lg:pl-[28%] xl:pl-[30%]">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-7 items-center">
+            {/* Column 1: Brand Identity & Socials */}
+            <div className="flex flex-col items-center md:items-start text-center md:text-right lg:col-span-4 gap-4">
+              <Link href="/" className="inline-flex items-center gap-3 group">
+                <div className="relative flex items-center justify-center shrink-0 rounded-xl overflow-hidden dark:bg-white/95 dark:p-1">
+                  <Image
+                    src="/logo.png"
+                    alt="لوگوی آرتیسا"
+                    width={80}
+                    height={80}
+                    className="h-14 w-auto object-contain mix-blend-multiply dark:mix-blend-normal transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <span className="text-3xl font-black tracking-tight text-[#2B221A] dark:text-foreground">
+                  آرتیسا
+                </span>
+              </Link>
+
+              <p className="text-xs sm:text-[13px] text-[#5F5246] dark:text-muted-foreground leading-7 max-w-xs">
+                تجربه‌ای متفاوت از هنر، فراتر از یک گالری ساده؛ پل ارتباطی میان
+                هنرمندان ایرانی و هنردوستان سراسر کشور.
+              </p>
+
+              {/* Social Icons */}
+              <div className="flex items-center gap-2.5 pt-1">
+                <a
+                  href="https://t.me/galleryartisa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="تلگرام آرتیسا"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                >
+                  <TelegramIcon className="size-4" />
+                </a>
+                <a
+                  href="https://www.instagram.com/galleryartisa?igsi=MXJsNmZoZGEwM3IxNA=="
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="اینستاگرام آرتیسا"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                >
+                  <InstagramIcon className="size-4" />
+                </a>
+                <a
+                  href="https://ble.ir/galleryartisa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="پیام‌رسان بله آرتیسا"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                >
+                  <BaleIcon className="size-4" />
+                </a>
+                <a
+                  href="tel:09194440839"
+                  aria-label="تماس تلفنی با آرتیسا"
+                  className="flex size-10 items-center justify-center rounded-full bg-[#E5D7C2]/90 dark:bg-muted text-[#2D241C] dark:text-foreground hover:bg-[#B48E45] hover:text-white transition-all duration-200 shadow-xs"
+                >
+                  <Phone className="size-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Column 2: Quick Links */}
+            <div className="flex flex-col lg:col-span-3 lg:border-r lg:border-[#D7C8B4]/80 dark:lg:border-border lg:pr-7">
+              <div className="mb-4">
+                <h3 className="text-base sm:text-lg font-extrabold text-[#2B221A] dark:text-foreground">
+                  لینک‌های سریع
+                </h3>
+                <span className="block w-7 h-[2px] rounded-full bg-[#B48E45] mt-1.5" />
+              </div>
+
+              <ul className="flex flex-col gap-3">
+                {quickLinks.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="flex items-center justify-between text-xs sm:text-sm font-medium text-[#4A3E33] dark:text-muted-foreground hover:text-[#B48E45] dark:hover:text-primary transition-colors group"
+                    >
+                      <span>{item.label}</span>
+                      <ChevronLeft className="size-3.5 text-[#7A6B5B] dark:text-muted-foreground group-hover:text-[#B48E45] group-hover:-translate-x-1 transition-all" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Elevated Newsletter Card */}
+            <div className="md:col-span-2 lg:col-span-5 pt-4 lg:pt-0">
+              <div className="relative bg-[#F8F0E5]/95 dark:bg-card/95 backdrop-blur-sm rounded-[26px] border border-white/85 dark:border-border shadow-[0_18px_45px_-14px_rgba(92,70,42,0.18)] px-5 sm:px-7 pt-10 pb-7 text-center">
+                {/* Floating Gold Mail Badge */}
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex size-12 items-center justify-center rounded-full bg-gradient-to-br from-[#C49A52] to-[#A67C37] text-white shadow-[0_6px_16px_rgba(180,142,69,0.42)] ring-4 ring-[#F3E7D7]/70 dark:ring-background">
+                  <Mail className="size-5" />
+                </div>
+
+                <h3 className="text-base sm:text-lg font-extrabold text-[#2B221A] dark:text-foreground">
+                  با ما در ارتباط باشید
+                </h3>
+                <p className="text-xs text-[#6B5E51] dark:text-muted-foreground leading-6 mt-2 mb-5 max-w-[260px] mx-auto">
+                  برای دریافت جدیدترین آثار و رویدادهای هنری، در خبرنامه ما عضو
+                  شوید.
+                </p>
+
+                <NewsletterForm />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Organic Wave Divider */}
+        <div className="relative z-10 w-full overflow-hidden leading-none pointer-events-none select-none -mt-8 sm:-mt-10">
+          <svg
+            viewBox="0 0 1440 60"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+            className="w-full h-9 sm:h-12 md:h-14 block"
+          >
+            <path
+              d="M0 44C120 10 260 12 460 22C740 36 1040 4 1280 12C1360 15 1410 28 1440 44V60H0V44Z"
+              className="fill-[#F8F1E6] dark:fill-[#191714]"
+            />
+            <path
+              d="M0 44C120 10 260 12 460 22C740 36 1040 4 1280 12C1360 15 1410 28 1440 44"
+              stroke="rgba(255,255,255,0.85)"
+              strokeWidth="2"
+              className="dark:stroke-white/10"
+            />
+          </svg>
+        </div>
       </div>
 
-      {/* Main Links Area */}
-      <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
-        {/* Brand details */}
-        <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-4">
-          <div className="flex items-center gap-2.5">
-            <Image
-              src="/logo.png"
-              alt="آرتیسا"
-              width={120}
-              height={120}
-              className="h-12 w-auto object-contain"
-            />
-            <span className="text-lg font-black text-foreground">آرتیسا</span>
-          </div>
-          <p className="text-xs text-muted-foreground leading-5">
-            گالری آنلاین آرتیسا از سال ۱۴۰۵ با هدف در دسترس قرار دادن آثار هنری اورجینال برای علاقه‌مندان هنر فعالیت می‌کند. ما پل ارتباطی بین هنرمندان ایرانی و هنردوستان سراسر کشور هستیم.
-          </p>
-
-          <div className="flex items-center gap-3 mt-2">
-            <a
-              href="https://www.instagram.com/galleryartisa?igsi=MXJsNmZoZGEwM3IxNA=="
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="اینستاگرام"
-              className="flex size-8 items-center justify-center rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-all"
-            >
-              <InstagramIcon className="size-4" />
-            </a>
-            <a
-              href="https://t.me/galleryartisa"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="تلگرام"
-              className="flex size-8 items-center justify-center rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-all"
-            >
-              <TelegramIcon className="size-4" />
-            </a>
-            <a
-              href="https://ble.ir/galleryartisa"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="بله"
-              className="flex size-8 items-center justify-center rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-all"
-            >
-              <BaleIcon className="size-4" />
-            </a>
-          </div>
-        </div>
-
-        {/* Column 2: Quick Links */}
-        <div className="flex flex-col gap-3 lg:col-span-2">
-          <h4 className="text-sm font-bold text-foreground">دسترسی سریع</h4>
-          <ul className="flex flex-col gap-2.5 text-xs text-muted-foreground">
-            <li>
-              <Link href="/" className="hover:text-primary cursor-pointer transition-colors text-start">
-                خانه
-              </Link>
-            </li>
-            <li>
-              <Link href="/blog" className="hover:text-primary cursor-pointer transition-colors text-start">
-                مجله هنر
-              </Link>
-            </li>
-            <li>
-              <Link href="/faq" className="hover:text-primary cursor-pointer transition-colors text-start">
-                سوالات متداول
-              </Link>
-            </li>
-            <li>
-              <Link href="/track-order" className="hover:text-primary cursor-pointer transition-colors text-start">
-                پیگیری سفارش
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 3: Customer Service */}
-        <div className="flex flex-col gap-3 lg:col-span-2">
-          <h4 className="text-sm font-bold text-foreground">خدمات مشتریان</h4>
-          <ul className="flex flex-col gap-2.5 text-xs text-muted-foreground">
-            <li>
-              <Link href="/about-us" className="hover:text-primary cursor-pointer transition-colors text-start">
-                درباره ما
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact-us" className="hover:text-primary cursor-pointer transition-colors text-start">
-                تماس با ما
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="hover:text-primary cursor-pointer transition-colors text-start">
-                شرایط و قوانین
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 4: Contact Info */}
-        <div className="flex flex-col gap-4 text-xs text-muted-foreground lg:col-span-2">
-          <h4 className="text-sm font-bold text-foreground">اطلاعات تماس</h4>
-
-          <div className="flex items-center gap-2">
-            <Phone className="size-4 text-primary shrink-0" />
-            <span dir="ltr">0919-444-0839</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Mail className="size-4 text-primary shrink-0" />
-            <span>artisaartgallery@gmail.com</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock className="size-4 text-primary shrink-0" />
-            <span>شنبه تا جمعه ۸:۰۰ الی ۲۰:۰۰</span>
-          </div>
-        </div>
-
-        {/* Column 5: Trust Badges / Enamad */}
-        <div className="flex flex-col gap-3 lg:col-span-2">
-          <h4 className="text-sm font-bold text-foreground">نماد اعتماد الکترونیکی</h4>
-          <p className="text-xs text-muted-foreground leading-5">
-            تایید شده توسط مرکز توسعه تجارت الکترونیکی وزارت صمت
-          </p>
-          <div className="flex items-center pt-1">
-            <a
-              referrerPolicy="origin"
-              target="_blank"
-              href="https://trustseal.enamad.ir/?id=7352328&Code=7BqlwwHJpl8BrEYtSYJy57I9ZTYMjBPg"
-              className="inline-flex items-center justify-center p-2.5 bg-white rounded-2xl border border-border shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-300 group"
-              title="نماد اعتماد الکترونیکی گالری آرتیسا"
-            >
+      {/* Bottom Utility Strip: Enamad (Right) | Copyright (Center) | Back to Top (Left) */}
+      <div className="relative z-10 w-full bg-[#F8F1E6] dark:bg-[#191714] pb-5 pt-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          {/* Right: Real Enamad Trust Seal Badge with Starless Default Fallback */}
+          <a
+            referrerPolicy="origin"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://trustseal.enamad.ir/?id=7352328&Code=7BqlwwHJpl8BrEYtSYJy57I9ZTYMjBPg"
+            title="نماد اعتماد الکترونیکی گالری آرتیسا"
+            className="inline-flex items-center gap-3 rounded-2xl border border-[#D8CBB8] dark:border-border bg-[#FCF8F2] dark:bg-card px-3.5 py-2 shadow-xs hover:border-[#B48E45] hover:shadow-md transition-all group"
+          >
+            <span className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-white p-1 border border-[#E6DAC8] shadow-2xs overflow-hidden">
+              {/* Default starless Enamad image — always visible until live image succeeds */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/enamad-default.png"
+                alt="نماد اعتماد الکترونیکی"
+                className={`size-full object-contain transition-opacity duration-300 ${
+                  enamadLiveLoaded ? "opacity-0" : "opacity-100"
+                }`}
+                width={52}
+                height={52}
+              />
+              {/* Live official Enamad logo layered on top; only shown if it actually loads */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 referrerPolicy="origin"
@@ -206,19 +306,56 @@ export default function Footer() {
                 alt="نماد اعتماد الکترونیکی"
                 style={{ cursor: "pointer" }}
                 {...{ code: "7BqlwwHJpl8BrEYtSYJy57I9ZTYMjBPg" }}
-                className="w-20 h-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                width={80}
-                height={88}
+                onLoad={(e) => {
+                  if (e.currentTarget.naturalWidth > 10 && e.currentTarget.naturalHeight > 10) {
+                    setEnamadLiveLoaded(true)
+                  }
+                }}
+                onError={() => setEnamadLiveLoaded(false)}
+                className={`absolute inset-1 size-[calc(100%-0.5rem)] object-contain transition-all duration-300 group-hover:scale-105 ${
+                  enamadLiveLoaded ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+                width={52}
+                height={52}
               />
-            </a>
-          </div>
-        </div>
-      </div>
+            </span>
+            <span className="flex flex-col text-right">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2D241C] dark:text-foreground">
+                <ShieldCheck className="size-3.5 text-[#B48E45] shrink-0" />
+                <span>نماد اعتماد الکترونیکی</span>
+              </span>
+              <span className="text-[10px] text-[#7A6B5B] dark:text-muted-foreground mt-0.5">
+                تایید شده توسط وزارت صمت
+              </span>
+            </span>
+          </a>
 
-      {/* Copyright row */}
-      <div className="w-full bg-muted/60 py-4 px-4 border-t border-border/60 text-center text-[10px] text-muted-foreground">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© ۱۴۰۵ کلیه حقوق برای گالری آرتیسا محفوظ است.</span>
+          {/* Center: Copyright with Subtle Side Dividers */}
+          <div className="flex items-center gap-5 text-center">
+            <span
+              aria-hidden="true"
+              className="hidden md:block h-5 w-px bg-[#D8CBB8] dark:bg-border"
+            />
+            <p className="text-[11px] sm:text-xs text-[#5E5144] dark:text-muted-foreground">
+              © ۱۴۰۵ تمامی حقوق محفوظ است.
+            </p>
+            <span
+              aria-hidden="true"
+              className="hidden md:block h-5 w-px bg-[#D8CBB8] dark:bg-border"
+            />
+          </div>
+
+          {/* Left: Back to Top */}
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2.5 text-xs font-bold text-[#3B2F23] dark:text-foreground hover:text-[#B48E45] dark:hover:text-primary transition-colors cursor-pointer group"
+          >
+            <span>بازگشت به بالا</span>
+            <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-[#C49A52] to-[#A67C37] text-white shadow-[0_4px_12px_rgba(180,142,69,0.38)] group-hover:-translate-y-0.5 transition-transform">
+              <ArrowUp className="size-4" />
+            </span>
+          </button>
         </div>
       </div>
     </footer>
