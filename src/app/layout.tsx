@@ -24,8 +24,18 @@ const vazirmatn = localFont({
       style: "normal",
     },
     {
+      path: "../../public/fonts/Vazirmatn-SemiBold.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
       path: "../../public/fonts/Vazirmatn-Bold.woff2",
       weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../../public/fonts/Vazirmatn-ExtraBold.woff2",
+      weight: "800",
       style: "normal",
     },
   ],

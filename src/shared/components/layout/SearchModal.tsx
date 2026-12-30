@@ -11,7 +11,7 @@ import {
   Clock,
   Trash2,
   ChevronLeft,
-  ArrowRight,
+  ArrowLeft,
   ShoppingBag,
   Sparkles,
   ArrowUpRight,
@@ -255,20 +255,9 @@ export default function SearchModal({
       role="dialog"
       aria-modal="true"
     >
-      {/* ── Top Header: Back Button + Search Input + Clear Button ── */}
+      {/* ── Top Header: Search Input (Right) + Back Button (Left) ── */}
       <header className="sticky top-0 z-20 flex items-center gap-2 px-3 py-2.5 bg-white border-b border-gray-200 shadow-xs shrink-0">
-        {/* Back Button (RTL: Arrow pointing right to return) */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex size-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer shrink-0"
-          title="بازگشت"
-          aria-label="بازگشت"
-        >
-          <ArrowRight className="size-5 text-gray-800" />
-        </button>
-
-        {/* Search Input Container */}
+        {/* Search Input Container (Right in RTL) */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -284,7 +273,7 @@ export default function SearchModal({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="جستجو در آرتیسا..."
-            className="w-full h-11 pr-4 pl-10 rounded-2xl bg-gray-100 text-gray-900 placeholder:text-gray-400 text-sm font-medium border border-transparent focus:border-amber-600/50 focus:bg-white focus:outline-none transition-all shadow-inner"
+            className="w-full h-11 pr-4 pl-10 rounded-2xl bg-gray-100 text-gray-900 placeholder:text-gray-400 text-sm font-medium border border-transparent focus:border-primary/50 focus:bg-white focus:outline-none transition-all shadow-inner [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
             autoComplete="off"
             autoCorrect="off"
             spellCheck="false"
@@ -309,6 +298,17 @@ export default function SearchModal({
             </div>
           )}
         </form>
+
+        {/* Back Button (Left in RTL) */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex size-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer shrink-0"
+          title="بازگشت"
+          aria-label="بازگشت"
+        >
+          <ArrowLeft className="size-5 text-gray-800" />
+        </button>
       </header>
 
       {/* ── Body: Pure White Full-Screen Scrollable Content ── */}
@@ -325,14 +325,14 @@ export default function SearchModal({
                     className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-gray-50 active:bg-gray-100 border-b border-gray-100 last:border-b-0 transition-colors group cursor-pointer text-right"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="text-gray-400 group-hover:text-amber-700 transition-colors shrink-0">
+                      <div className="text-gray-400 group-hover:text-primary transition-colors shrink-0">
                         {item.icon === "search" ? (
                           <Search className="size-4.5" />
                         ) : (
                           <LayoutGrid className="size-4.5" />
                         )}
                       </div>
-                      <span className="text-sm font-bold text-gray-800 group-hover:text-amber-700 transition-colors truncate">
+                      <span className="text-sm font-bold text-gray-800 group-hover:text-primary transition-colors truncate">
                         {item.name}
                       </span>
                     </div>
@@ -348,22 +348,22 @@ export default function SearchModal({
             {/* 2. Direct Keyword Search Action */}
             <button
               onClick={() => executeSearch(query)}
-              className="w-full px-4 py-3 flex items-center justify-between bg-amber-50/60 hover:bg-amber-100/60 active:bg-amber-100 transition-colors group cursor-pointer text-right"
+              className="w-full px-4 py-3 flex items-center justify-between bg-primary/10 hover:bg-primary/15 active:bg-primary/20 transition-colors group cursor-pointer text-right"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <Search className="size-4 text-amber-700 shrink-0" />
+                <Search className="size-4 text-primary shrink-0" />
                 <span className="text-xs font-bold text-gray-800 truncate">
-                  جستجو برای «<strong className="text-amber-700">{query}</strong>»
+                  جستجو برای «<strong className="text-primary">{query}</strong>»
                 </span>
               </div>
-              <ArrowUpRight className="size-4 text-amber-700 group-hover:-translate-x-0.5 transition-transform shrink-0" />
+              <ArrowUpRight className="size-4 text-primary group-hover:-translate-x-0.5 transition-transform shrink-0" />
             </button>
 
             {/* 3. Live Products Results */}
             <div className="p-4 space-y-3 bg-white">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-gray-700 flex items-center gap-1.5">
-                  <ShoppingBag className="size-4 text-amber-700" />
+                  <ShoppingBag className="size-4 text-primary" />
                   <span>کالاهای مرتبط</span>
                   {totalLiveCount > 0 && (
                     <span className="text-[11px] font-bold text-gray-400 mr-1">
@@ -372,7 +372,7 @@ export default function SearchModal({
                   )}
                 </span>
                 {isLoadingProducts && (
-                  <Loader2 className="size-4 text-amber-700 animate-spin" />
+                  <Loader2 className="size-4 text-primary animate-spin" />
                 )}
               </div>
 
@@ -391,7 +391,7 @@ export default function SearchModal({
                     <div
                       key={prod.id}
                       onClick={() => handleProductClick(prod.id)}
-                      className="flex items-center gap-3 p-2.5 rounded-2xl border border-gray-100 bg-white hover:border-amber-600/40 hover:bg-amber-50/30 active:bg-gray-50 shadow-xs transition-all cursor-pointer group"
+                      className="flex items-center gap-3 p-2.5 rounded-2xl border border-gray-100 bg-white hover:border-primary/40 hover:bg-primary/5 active:bg-gray-50 shadow-xs transition-all cursor-pointer group"
                     >
                       <div className="relative size-14 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100">
                         <Image
@@ -403,17 +403,17 @@ export default function SearchModal({
                         />
                       </div>
                       <div className="flex flex-col min-w-0 flex-1 justify-center">
-                        <span className="text-xs font-bold text-gray-900 truncate group-hover:text-amber-800 transition-colors">
+                        <span className="text-xs font-bold text-gray-900 truncate group-hover:text-primary transition-colors">
                           {prod.name}
                         </span>
                         <span className="text-[11px] text-gray-500 truncate mt-0.5">
                           {prod.category}
                         </span>
-                        <span className="text-xs font-black text-amber-800 mt-1">
+                        <span className="text-xs font-black text-primary mt-1">
                           {prod.price.toLocaleString("fa-IR")} تومان
                         </span>
                       </div>
-                      <ChevronLeft className="size-4 text-gray-300 group-hover:text-amber-700 group-hover:-translate-x-0.5 transition-all shrink-0" />
+                      <ChevronLeft className="size-4 text-gray-300 group-hover:text-primary group-hover:-translate-x-0.5 transition-all shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -452,7 +452,7 @@ export default function SearchModal({
                       onClick={() => executeSearch(term)}
                       className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 text-xs font-bold text-gray-800 transition-all cursor-pointer group"
                     >
-                      <Clock className="size-3.5 text-gray-400 group-hover:text-amber-700 transition-colors" />
+                      <Clock className="size-3.5 text-gray-400 group-hover:text-primary transition-colors" />
                       <span>{term}</span>
                       <button
                         type="button"
@@ -480,9 +480,9 @@ export default function SearchModal({
                   <button
                     key={idx}
                     onClick={() => executeSearch(term)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gray-200 bg-white hover:border-amber-600/60 hover:text-amber-800 active:bg-gray-50 text-xs font-bold text-gray-700 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gray-200 bg-white hover:border-primary/60 hover:text-primary active:bg-gray-50 text-xs font-bold text-gray-700 transition-all cursor-pointer shadow-2xs"
                   >
-                    <Sparkles className="size-3.5 text-amber-500" />
+                    <Sparkles className="size-3.5 text-primary" />
                     <span>{term}</span>
                   </button>
                 ))}
@@ -492,7 +492,7 @@ export default function SearchModal({
             {/* Categories Quick Access Grid */}
             <div className="space-y-3 pt-1">
               <span className="text-xs font-extrabold text-gray-800 flex items-center gap-1.5">
-                <LayoutGrid className="size-4 text-amber-700" />
+                <LayoutGrid className="size-4 text-primary" />
                 <span>دسته‌بندی‌های برگزیده</span>
               </span>
 
@@ -508,7 +508,7 @@ export default function SearchModal({
                   <button
                     key={idx}
                     onClick={() => handleCategoryClick(cat.name)}
-                    className="p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:border-amber-600/40 hover:bg-amber-50/40 active:bg-gray-100 text-xs font-extrabold text-gray-800 text-center transition-all cursor-pointer shadow-2xs"
+                    className="p-3 rounded-2xl border border-gray-200 bg-gray-50 hover:border-primary/40 hover:bg-primary/5 active:bg-gray-100 text-xs font-extrabold text-gray-800 text-center transition-all cursor-pointer shadow-2xs"
                   >
                     {cat.name}
                   </button>
@@ -530,7 +530,7 @@ export default function SearchModal({
 
           <button
             onClick={() => executeSearch(query)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-700 active:bg-amber-800 text-white text-xs font-extrabold hover:bg-amber-800 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 active:bg-primary/85 text-primary-foreground text-xs font-extrabold transition-all cursor-pointer shadow-sm"
           >
             <span>مشاهده همه نتایج</span>
             <ChevronLeft className="size-4" />

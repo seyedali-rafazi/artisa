@@ -27,10 +27,12 @@ const translations: Record<string, string> = {
   termsAndConditions: "شرایط و قوانین",
 
   // Banner / Slider
-  sliderTitle1: "هنر را به دیوارت بیاور",
-  sliderDesc1: "مجموعه‌ای از تابلوهای نقاشی اورجینال با تخفیف ویژه تا ۴۰٪",
-  sliderTitle2: "سبک خانه‌ات را تعریف کن",
-  sliderDesc2: "آثار هنری دیواری منحصربه‌فرد از هنرمندان ایرانی",
+  sliderTitle1: "یک دیوار خالی، منتظر یک اثر هنری است",
+  sliderDesc1: "با آثار هنری بی‌نظیر و دست‌ساز، فضای خود را به گالری شخصی‌تان تبدیل کنید.",
+  sliderTitle2: "لطافت شکوفه و بافت سه‌بعدی روی بوم",
+  sliderDesc2: "تابلوهای برجسته و تکسچر اورجینال، خلق‌شده با ظرافت دست هنرمندان ایرانی.",
+  sliderTitle3: "شکوه رنگ و قدرت در آثار خاص آرتیسا",
+  sliderDesc3: "تابلوهای نقاشی منحصربه‌فرد با رنگ‌های جسورانه و گواهی اصالت اثر.",
   sliderBtn: "مشاهده آثار",
 
   // Services
@@ -134,6 +136,7 @@ const translations: Record<string, string> = {
   copyright: "© ۱۴۰۵ کلیه حقوق برای گالری آرتیسا محفوظ است.",
 
   // Profile
+  profile: "پروفایل",
   profileTitle: "پروفایل کاربری",
   profileInfo: "اطلاعات حساب",
   editProfile: "ویرایش پروفایل",

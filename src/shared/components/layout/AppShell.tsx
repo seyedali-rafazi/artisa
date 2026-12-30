@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import dynamic from "next/dynamic"
 import Header from "./Header"
 import Footer from "./Footer"
+import MobileBottomNav from "./MobileBottomNav"
 import { useAuthContext } from "@/core/providers/AuthProvider"
 
 const LoginDialog = dynamic(() => import("@/features/auth/components/LoginDialog"), {
@@ -15,6 +16,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { showLogin } = useAuthContext()
   const isAdminRoute = pathname?.startsWith('/admin')
+  const isHomeRoute = pathname === '/'
 
   if (isAdminRoute) {
     return (
@@ -29,11 +31,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300">
       <Header />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-8 relative">
+      <main
+        className={
+          isHomeRoute
+            ? "flex-1 w-full relative overflow-x-clip"
+            : "flex-1 w-full max-w-7xl mx-auto px-4 py-8 relative"
+        }
+      >
         {children}
       </main>
 
       <Footer />
+
+      <MobileBottomNav />
 
       {showLogin && <LoginDialog />}
     </div>
