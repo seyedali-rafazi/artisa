@@ -57,7 +57,7 @@ export default function TermsView() {
             <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/50 flex flex-col gap-1">
               <span className="font-bold text-foreground text-xs">گالری آرتیسا:</span>
               <span className="text-[11px] text-muted-foreground">
-                پلتفرم تخصصی عرضه، نمایش و فروش آثار هنری اصیل، تابلوهای نقاشی اورجینال، هنر دیواری و مجسمه‌های دست‌ساز.
+                پلتفرم تخصصی عرضه، نمایش و فروش آثار هنری اصیل، تابلوهای نقاشی اورجینال، لیپان آرت و مجسمه‌های دست‌ساز.
               </span>
             </div>
             <div className="p-3.5 rounded-2xl bg-muted/30 border border-border/50 flex flex-col gap-1">

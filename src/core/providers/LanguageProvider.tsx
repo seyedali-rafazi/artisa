@@ -10,8 +10,8 @@ type LanguageContextType = {
 const translations: Record<string, string> = {
   // Header
   brandName: "آرتیسا",
-  brandSubtitle: "گالری آنلاین تابلو و هنر دیواری",
-  searchPlaceholder: "جستجوی تابلو، هنر دیواری...",
+  brandSubtitle: "گالری آنلاین تابلو و لیپان آرت",
+  searchPlaceholder: "جستجوی تابلو، لیپان آرت...",
   loginSignup: "ورود | ثبت نام",
   cart: "سبد خرید",
   trackOrder: "پیگیری سفارش",

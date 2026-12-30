@@ -1,9 +1,10 @@
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Calendar, User, ArrowLeft } from "lucide-react"
+import { Calendar, User, ArrowLeft, BookOpen } from "lucide-react"
 import type { ArticleItem } from "@/features/blog/hooks/useBlog"
 import { formatShamsiDate } from "@/shared/utils"
+import HomeGallerySection from "@/features/home/components/HomeGallerySection"
 
 interface BlogSectionProps {
   initialArticles?: ArticleItem[];
@@ -17,30 +18,24 @@ export default function BlogSection({ initialArticles }: BlogSectionProps = {}) 
   }
 
   return (
-    <section className="w-full mt-16">
-      <div className="flex flex-col items-center text-center gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:text-start sm:gap-4 mb-8 border-b border-border pb-4">
-        <div className="flex flex-col items-center sm:items-start gap-1.5">
-          <h2 className="text-xl md:text-2xl font-black text-heading">مجله هنر آرتیسا</h2>
-          <div className="h-1 w-12 bg-primary rounded-full sm:hidden" />
-          <p className="text-xs text-muted-foreground">مقالات، ایده‌ها و راهنمای چیدمان هنری برای خانه شما</p>
-        </div>
-        <Link 
-          href="/blog"
-          className="flex items-center gap-1 text-xs md:text-sm font-bold text-primary hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <span>مشاهده همه</span>
-          <ArrowLeft className="size-4 shrink-0" />
-        </Link>
-      </div>
-
+    <HomeGallerySection
+      headingId="art-blog-heading"
+      badgeLabel="مجله و مقالات"
+      badgeIcon={<BookOpen className="size-4 text-primary" />}
+      title="مجله هنر آرتیسا"
+      subtitle="مقالات، ایده‌ها و راهنمای چیدمان هنری برای خانه شما"
+      viewAllHref="/blog"
+      viewAllLabel="مشاهده همه"
+      variant="editorial"
+    >
       <div className="flex overflow-x-auto gap-4 pt-1 -mt-1 pb-2 -mx-4 px-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pt-0 md:mt-0 md:pb-0 md:mx-0 md:px-0">
         {articles.map((art) => {
           const articleId = art.id || art.articleId;
           return (
-            <Link 
-              key={articleId} 
+            <Link
+              key={articleId}
               href={`/blog/${articleId}`}
-              className="shrink-0 w-[280px] sm:w-[310px] md:w-auto snap-start flex flex-col overflow-hidden rounded-2xl border border-border/40 bg-background shadow-sm hover:shadow-md hover:border-primary/10 transition-all duration-300 cursor-pointer group"
+              className="shrink-0 w-[280px] sm:w-[310px] md:w-auto snap-start flex flex-col overflow-hidden rounded-2xl border border-border/65 bg-card shadow-[0_10px_26px_-10px_rgba(42,36,28,0.09)] hover:shadow-[0_16px_34px_-10px_rgba(184,147,78,0.22)] hover:border-primary/70 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
             >
               {/* Image */}
               <div className="relative h-44 md:h-48 w-full overflow-hidden bg-muted/20">
@@ -87,6 +82,6 @@ export default function BlogSection({ initialArticles }: BlogSectionProps = {}) 
           );
         })}
       </div>
-    </section>
+    </HomeGallerySection>
   )
 }

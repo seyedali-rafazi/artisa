@@ -48,21 +48,27 @@ export default function HomeView({ initialData }: HomeViewProps = {}) {
         <HeroSlider initialBanners={initialData?.banners} />
       </section>
 
+      <div className="mt-4 md:mt-6">
+        <CategoriesGrid />
+      </div>
+
       <div
         id="home-content"
-        className="w-full max-w-7xl mx-auto px-4 pb-10 flex flex-col gap-12"
+        className="w-full flex flex-col"
       >
-        <CategoriesGrid />
-        <SpecialOffers
-          initialOffers={initialData?.activeOffers}
-        />
+        <div className="w-full max-w-7xl mx-auto px-4 py-4 md:py-6">
+          <SpecialOffers
+            initialOffers={initialData?.activeOffers}
+          />
+        </div>
 
-        {/* New Products of Artisa Section (Swiper with Scrollbar) */}
+        {/* New Products of Artisa Section */}
         <NewProductsSection initialProducts={initialData?.newProducts} />
 
-        {/* Best Sellers of Artisa Section (Swiper Carousel) */}
+        {/* Best Sellers of Artisa Section */}
         <BestSellersSection initialProducts={initialData?.bestSellers} />
 
+        {/* Artisa Art Magazine Section */}
         <BlogSection initialArticles={initialData?.blogArticles} />
       </div>
     </div>

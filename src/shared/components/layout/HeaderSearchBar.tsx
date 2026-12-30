@@ -34,17 +34,17 @@ interface CategorySuggestion {
 const ALL_CATEGORY_SUGGESTIONS: CategorySuggestion[] = [
   { id: "c1", name: "تابلو", badge: "دسته‌بندی", categoryFilter: "تابلو نقاشی", icon: "grid" },
   { id: "c2", name: "تابلو دکوراتیو", badge: "در تابلو", categoryFilter: "تابلو نقاشی", icon: "grid" },
-  { id: "c3", name: "تابلو دیواری", badge: "در تابلو", categoryFilter: "هنر دیواری", icon: "grid" },
+  { id: "c3", name: "تابلو دیواری", badge: "در تابلو", categoryFilter: "لیپان آرت", icon: "grid" },
   { id: "c4", name: "تابلو گیمینگ", badge: "در تابلو شاسی", categoryFilter: "تابلو نقاشی", icon: "grid" },
   { id: "c5", name: "تابلو مینیمال", badge: "در تابلو", categoryFilter: "هنر مدرن", icon: "grid" },
   { id: "c6", name: "تابلو نقاشی", badge: "دسته‌بندی", categoryFilter: "تابلو نقاشی", icon: "search" },
-  { id: "c7", name: "تابلو فرش", badge: "دسته‌بندی", categoryFilter: "هنر دیواری", icon: "grid" },
+  { id: "c7", name: "تابلو فرش", badge: "دسته‌بندی", categoryFilter: "لیپان آرت", icon: "grid" },
   { id: "c8", name: "تابلو شاسی", badge: "در تابلو شاسی", categoryFilter: "تابلو نقاشی", icon: "grid" },
-  { id: "c9", name: "تابلو نوری", badge: "در تابلو", categoryFilter: "هنر دیواری", icon: "grid" },
+  { id: "c9", name: "تابلو نوری", badge: "در تابلو", categoryFilter: "لیپان آرت", icon: "grid" },
   { id: "c10", name: "هنر مدرن", badge: "دسته‌بندی", categoryFilter: "هنر مدرن", icon: "grid" },
   { id: "c11", name: "مجسمه و دکوری", badge: "دسته‌بندی", categoryFilter: "مجسمه و دکوری", icon: "grid" },
   { id: "c12", name: "قاب و فریم", badge: "دسته‌بندی", categoryFilter: "قاب و فریم", icon: "grid" },
-  { id: "c13", name: "دیوارکوب ماکرامه", badge: "در هنر دیواری", categoryFilter: "هنر دیواری", icon: "grid" },
+  { id: "c13", name: "دیوارکوب ماکرامه", badge: "در لیپان آرت", categoryFilter: "لیپان آرت", icon: "grid" },
   { id: "c14", name: "گلدان سرامیکی", badge: "در مجسمه و دکوری", categoryFilter: "مجسمه و دکوری", icon: "grid" },
 ];
 
@@ -53,7 +53,7 @@ const POPULAR_SEARCHES = [
   "هنر مدرن",
   "تابلو دکوراتیو",
   "مجسمه و دکوری",
-  "هنر دیواری",
+  "لیپان آرت",
   "قاب و فریم",
   "تابلو مینیمال",
   "تابلو لیپان آرت",
@@ -546,7 +546,7 @@ export default function HeaderSearchBar({
                         <div className="grid grid-cols-2 gap-1.5">
                           {[
                             { name: "تابلو نقاشی" },
-                            { name: "هنر دیواری" },
+                            { name: "لیپان آرت" },
                             { name: "مجسمه و دکوری" },
                             { name: "قاب و فریم" },
                           ].map((cat, idx) => (

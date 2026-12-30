@@ -3,7 +3,7 @@ import { getSiteUrl } from '@/core/config/seo';
 
 const DEFAULT_CATEGORIES = [
   'تابلو نقاشی',
-  'هنر دیواری',
+  'لیپان آرت',
   'مجسمه و دکوری',
   'قاب و فریم',
   'هنر مدرن',
